@@ -20,6 +20,8 @@ public class OperatorManagementSystem {
       locationAbbreviation += firstLetter;
     }
 
+    locationAbbreviation += "-" + locationFound.getLocationAbbreviation() + "-001";
+
     String locationAsString = locationFound.getFullName();
     MessageCli.OPERATOR_CREATED.printMessage(operatorName, locationAbbreviation, locationAsString);
   }
