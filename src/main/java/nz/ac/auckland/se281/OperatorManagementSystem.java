@@ -74,6 +74,12 @@ public class OperatorManagementSystem {
     locationAbbreviation += "-" + locationFound.getLocationAbbreviation() + "-001";
     
     String locationAsString = locationFound.getFullName();
+
+    if (operators.stream().anyMatch(operator -> operator.getName().equals(operatorName))) {
+      MessageCli.OPERATOR_NOT_CREATED_ALREADY_EXISTS_SAME_LOCATION.printMessage(operatorName, locationAsString);
+      return;
+    }
+
     Operator operator = new Operator(operatorName, locationAsString, locationAbbreviation);
     operators.add(operator);
     MessageCli.OPERATOR_CREATED.printMessage(operatorName, locationAbbreviation, locationAsString);
