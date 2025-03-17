@@ -1,14 +1,65 @@
 package nz.ac.auckland.se281;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import nz.ac.auckland.se281.Types.Location;
 
 public class OperatorManagementSystem {
 
+  private List<Operator> operators;
+
   // Do not change the parameters of the constructor
-  public OperatorManagementSystem() {}
+  public OperatorManagementSystem() {
+    this.operators = new ArrayList<>();
+  }
+
+  private class Operator {
+    private String name;
+    private String location;
+    private String id;
+
+    public Operator(String name, String location, String id) {
+      this.name = name;
+      this.location = location;
+      this.id = id;
+    }
+
+    public String getName() {
+      return name;
+    }
+
+    public String getLocation() {
+      return location;
+    }
+
+    public String getId() {
+      return id;
+    }
+  }
 
   public void searchOperators(String keyword) {
-    MessageCli.OPERATORS_FOUND.printMessage("are", "no", "s", ".");
+    List<Operator> matchingOperators = new ArrayList<>();
+    for (Operator operator : operators) {
+      if (keyword.equals("*")) {
+        matchingOperators.add(operator);
+      } else if (operator.getName().contains(keyword) || operator.getLocation().contains(keyword)) {
+        matchingOperators.add(operator);
+      }
+    }
+
+    if (matchingOperators.isEmpty()) {
+      MessageCli.OPERATORS_FOUND.printMessage("are", "no", "s", ".");
+    } else if (matchingOperators.size() == 1) {
+      MessageCli.OPERATORS_FOUND.printMessage("is", "1", "", ":");
+      Operator operator = matchingOperators.get(0);
+      MessageCli.OPERATOR_ENTRY.printMessage(operator.getName(), operator.getId(), operator.getLocation());
+    } else {
+      MessageCli.OPERATORS_FOUND.printMessage("is", String.valueOf(matchingOperators.size()), "", ":");
+      for (Operator operator : matchingOperators) {
+        MessageCli.OPERATOR_ENTRY.printMessage(operator.getName(), operator.getId(), operator.getLocation());
+      }
+    }
   }
 
   public void createOperator(String operatorName, String location) {
@@ -21,8 +72,10 @@ public class OperatorManagementSystem {
     }
 
     locationAbbreviation += "-" + locationFound.getLocationAbbreviation() + "-001";
-
+    
     String locationAsString = locationFound.getFullName();
+    Operator operator = new Operator(operatorName, locationAsString, locationAbbreviation);
+    operators.add(operator);
     MessageCli.OPERATOR_CREATED.printMessage(operatorName, locationAbbreviation, locationAsString);
   }
 
