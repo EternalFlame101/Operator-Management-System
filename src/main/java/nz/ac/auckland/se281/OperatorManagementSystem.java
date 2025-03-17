@@ -55,7 +55,7 @@ public class OperatorManagementSystem {
       Operator operator = matchingOperators.get(0);
       MessageCli.OPERATOR_ENTRY.printMessage(operator.getName(), operator.getId(), operator.getLocation());
     } else {
-      MessageCli.OPERATORS_FOUND.printMessage("is", String.valueOf(matchingOperators.size()), "", ":");
+      MessageCli.OPERATORS_FOUND.printMessage("are", String.valueOf(matchingOperators.size()), "s", ":");
       for (Operator operator : matchingOperators) {
         MessageCli.OPERATOR_ENTRY.printMessage(operator.getName(), operator.getId(), operator.getLocation());
       }
@@ -75,7 +75,7 @@ public class OperatorManagementSystem {
     
     String locationAsString = locationFound.getFullName();
 
-    if (operators.stream().anyMatch(operator -> operator.getName().equals(operatorName))) {
+    if (operators.stream().anyMatch(operator -> operator.getName().equals(operatorName) && operator.getLocation().equals(locationAsString))) {
       MessageCli.OPERATOR_NOT_CREATED_ALREADY_EXISTS_SAME_LOCATION.printMessage(operatorName, locationAsString);
       return;
     }
