@@ -1,13 +1,14 @@
 package nz.ac.auckland.se281;
 
 import java.util.ArrayList;
-import java.util.List;
+
+import org.slf4j.event.Level;
 
 import nz.ac.auckland.se281.Types.Location;
 
 public class OperatorManagementSystem {
 
-  private List<Operator> operators;
+  private ArrayList<Operator> operators;
 
   // Do not change the parameters of the constructor
   public OperatorManagementSystem() {
@@ -15,7 +16,7 @@ public class OperatorManagementSystem {
   }
 
   public void searchOperators(String keyword) {
-    List<Operator> matchingOperators = new ArrayList<>();
+    ArrayList<Operator> matchingOperators = new ArrayList<>();
     for (Operator operator : operators) {
       if (keyword.equals("*")) {
         matchingOperators.add(operator);
@@ -39,6 +40,16 @@ public class OperatorManagementSystem {
   }
 
   public void createOperator(String operatorName, String location) {
+    if (operatorName.length() == 0 || operatorName == null) {
+      MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(operatorName);
+      return;
+    }
+
+    if (location.length() == 0 || location == null || Location.fromString(location) == null) {
+      MessageCli.OPERATOR_NOT_CREATED_INVALID_LOCATION.printMessage(location);
+      return;
+    }
+
     Location locationFound = Location.fromString(location);
     String locationAbbreviation = "";
 
@@ -49,16 +60,17 @@ public class OperatorManagementSystem {
 
     String locationAsString = locationFound.getFullName();
 
-    int three_digit_number_base = 1;
+    int threeDigitNumberBase = 1;
     for (Operator operator : operators) {
       if (operator.getLocation().contains(locationAsString)) {
-        three_digit_number_base++;
+        threeDigitNumberBase++;
       }
     }
 
-    locationAbbreviation += "-" + locationFound.getLocationAbbreviation() + "-00" + three_digit_number_base;
+    locationAbbreviation += "-" + locationFound.getLocationAbbreviation() + "-00" + threeDigitNumberBase;
 
-    if (operators.stream().anyMatch(operator -> operator.getName().equals(operatorName) && operator.getLocation().equals(locationAsString))) {
+    if (operators.stream()
+        .anyMatch(operator -> operator.getName().equals(operatorName) && operator.getLocation().equals(locationAsString))) {
       MessageCli.OPERATOR_NOT_CREATED_ALREADY_EXISTS_SAME_LOCATION.printMessage(operatorName, locationAsString);
       return;
     }

@@ -967,7 +967,43 @@ public class MainTest {
     public void reset() {}
 
     @Test
-    public void T4_01_add_your_own_tests_as_needed() throws Exception {}
+    public void T1_16_create_operator_duplicate_name_different_location() throws Exception {
+      runCommands(
+          CREATE_OPERATOR,
+          "'West Auckland Camel Treks'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Auckland Camel Treks'",
+          "'Wellington'", //
+          SEARCH_OPERATORS,
+          "*", //
+          EXIT);
+    
+      assertContains(
+          "Successfully created operator 'West Auckland Camel Treks' ('WACT-AKL-001') located in"
+              + " 'Auckland | Tāmaki Makaurau'.");
+      assertContains(
+          "Successfully created operator 'West Auckland Camel Treks' ('WACT-WLG-001') located in"
+              + " 'Wellington | Te Whanganui-a-Tara'.");
+      assertContains("There are 2 matching operators found:");
+      assertDoesNotContain("Operator not created", true);
+    }
+    
+    @Test
+    public void T1_17_create_operator_invalid_location() throws Exception {
+      runCommands(CREATE_OPERATOR, "'Invalid Operator'", "'XYZ'", EXIT);
+    
+      assertContains("Operator not created: 'XYZ' is an invalid location.");
+      assertDoesNotContain("Successfully created operator", true);
+    }
+    
+    @Test
+    public void T1_18_create_operator_empty_name() throws Exception {
+      runCommands(CREATE_OPERATOR, "''", "'AKL'", EXIT);
+    
+      assertContains("Operator not created: '' is not a valid operator name.");
+      assertDoesNotContain("Successfully created operator", true);
+    }
   }
 
   private static final Object[] CREATE_14_OPERATORS =

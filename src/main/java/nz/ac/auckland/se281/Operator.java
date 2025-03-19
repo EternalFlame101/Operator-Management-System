@@ -1,6 +1,7 @@
 package nz.ac.auckland.se281;
 
 public class Operator {
+
   private String name;
   private String location;
   private String id;
