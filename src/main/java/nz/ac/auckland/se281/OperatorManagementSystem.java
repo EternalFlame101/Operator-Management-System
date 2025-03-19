@@ -1,8 +1,7 @@
 package nz.ac.auckland.se281;
 
 import java.util.ArrayList;
-
-import org.slf4j.event.Level;
+import java.util.regex.Matcher;
 
 import nz.ac.auckland.se281.Types.Location;
 
@@ -16,11 +15,22 @@ public class OperatorManagementSystem {
   }
 
   public void searchOperators(String keyword) {
+    if ((keyword.contains(" ") && (keyword.startsWith("'") 
+        && keyword.endsWith("'"))) || keyword == null 
+        || keyword.trim().isEmpty()) {
+      MessageCli.WRONG_ARGUMENT_COUNT.printMessage(
+          "1", "", "SEARCH_OPERATORS");
+      return;
+    }
+
+    keyword = keyword.replaceAll("^'|'$", "").trim();
+
     ArrayList<Operator> matchingOperators = new ArrayList<>();
     for (Operator operator : operators) {
       if (keyword.equals("*")) {
         matchingOperators.add(operator);
-      } else if (operator.getName().contains(keyword) || operator.getLocation().contains(keyword)) {
+      } else if (operator.getName().toLowerCase().contains(keyword.toLowerCase())
+          || operator.getLocation().toLowerCase().contains(keyword.toLowerCase())) {
         matchingOperators.add(operator);
       }
     }
@@ -30,35 +40,52 @@ public class OperatorManagementSystem {
     } else if (matchingOperators.size() == 1) {
       MessageCli.OPERATORS_FOUND.printMessage("is", "1", "", ":");
       Operator operator = matchingOperators.get(0);
-      MessageCli.OPERATOR_ENTRY.printMessage(operator.getName(), operator.getId(), operator.getLocation());
+      MessageCli.OPERATOR_ENTRY.printMessage(
+          operator.getName(), operator.getId(), operator.getLocation());
     } else {
-      MessageCli.OPERATORS_FOUND.printMessage("are", String.valueOf(matchingOperators.size()), "s", ":");
+      MessageCli.OPERATORS_FOUND.printMessage(
+          "are", String.valueOf(matchingOperators.size()), "s", ":");
       for (Operator operator : matchingOperators) {
-        MessageCli.OPERATOR_ENTRY.printMessage(operator.getName(), operator.getId(), operator.getLocation());
+        MessageCli.OPERATOR_ENTRY.printMessage(
+            operator.getName(), operator.getId(), operator.getLocation());
       }
     }
   }
 
   public void createOperator(String operatorName, String location) {
+    Location locationFound = Location.fromString(location);
+    String locationAbbreviation = "";
+
     if (operatorName.length() == 0 || operatorName == null) {
-      MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(operatorName);
+      MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(
+          operatorName);
       return;
     }
 
-    if (location.length() == 0 || location == null || Location.fromString(location) == null) {
+    if (location.length() == 0 || location == null
+        || Location.fromString(location) == null) {
       MessageCli.OPERATOR_NOT_CREATED_INVALID_LOCATION.printMessage(location);
       return;
     }
 
-    Location locationFound = Location.fromString(location);
-    String locationAbbreviation = "";
-
-    for (String word : operatorName.split(" ")) {
-      char firstLetter = word.charAt(0);
-      locationAbbreviation += firstLetter;
+    String operatorNameForAbbreviation = operatorName.replaceAll(
+        "[^a-zA-Z' ]", "").trim().replaceAll("\\s+", " ");
+    if (operatorNameForAbbreviation.isEmpty()
+        || operatorNameForAbbreviation.length() < 3) {
+      MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(
+          operatorName);
+      return;
     }
 
     String locationAsString = locationFound.getFullName();
+    String normalizedOperatorName = operatorName.toLowerCase();
+    if (operators.stream().anyMatch(operator -> operator.getName()
+            .toLowerCase().equals(normalizedOperatorName)
+        && operator.getLocation().equals(locationAsString))) {
+      MessageCli.OPERATOR_NOT_CREATED_ALREADY_EXISTS_SAME_LOCATION
+          .printMessage(operatorName, locationAsString);
+      return;
+    }
 
     int threeDigitNumberBase = 1;
     for (Operator operator : operators) {
@@ -67,24 +94,29 @@ public class OperatorManagementSystem {
       }
     }
 
-    locationAbbreviation += "-" + locationFound.getLocationAbbreviation() + "-00" + threeDigitNumberBase;
-
-    if (operators.stream()
-        .anyMatch(operator -> operator.getName().equals(operatorName) && operator.getLocation().equals(locationAsString))) {
-      MessageCli.OPERATOR_NOT_CREATED_ALREADY_EXISTS_SAME_LOCATION.printMessage(operatorName, locationAsString);
-      return;
+    for (String word : operatorNameForAbbreviation.split(" ")) {
+      char firstLetter = word.charAt(0);
+      locationAbbreviation += firstLetter;
     }
 
-    Operator operator = new Operator(operatorName, locationAsString, locationAbbreviation);
+    locationAbbreviation += "-" + locationFound.getLocationAbbreviation()
+        + "-00" + threeDigitNumberBase;
+
+    Operator operator = new Operator(operatorName, locationAsString,
+        locationAbbreviation);
     operators.add(operator);
-    MessageCli.OPERATOR_CREATED.printMessage(operatorName, locationAbbreviation, locationAsString);
+
+    String escapedOperatorName = Matcher.quoteReplacement(operatorName);
+    MessageCli.OPERATOR_CREATED.printMessage(
+        escapedOperatorName, locationAbbreviation, locationAsString);
   }
 
   public void viewActivities(String operatorId) {
     // TODO implement
   }
 
-  public void createActivity(String activityName, String activityType, String operatorId) {
+  public void createActivity(String activityName, String activityType,
+      String operatorId) {
     // TODO implement
   }
 

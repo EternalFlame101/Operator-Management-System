@@ -986,6 +986,10 @@ public class MainTest {
           "Successfully created operator 'West Auckland Camel Treks' ('WACT-WLG-001') located in"
               + " 'Wellington | Te Whanganui-a-Tara'.");
       assertContains("There are 2 matching operators found:");
+      assertContains(
+          "* West Auckland Camel Treks ('WACT-AKL-001' located in 'Auckland | Tāmaki Makaurau')");
+      assertContains(
+          "* West Auckland Camel Treks ('WACT-WLG-001' located in 'Wellington | Te Whanganui-a-Tara')");
       assertDoesNotContain("Operator not created", true);
     }
     
@@ -1003,6 +1007,42 @@ public class MainTest {
     
       assertContains("Operator not created: '' is not a valid operator name.");
       assertDoesNotContain("Successfully created operator", true);
+    }
+    
+    @Test
+    public void T1_19_create_operator_name_with_special_characters() throws Exception {
+      runCommands(CREATE_OPERATOR, "'@West! Camel# Treks$'", "'AKL'", EXIT);
+    
+      assertContains(
+          "Successfully created operator '@West! Camel# Treks$' ('WCT-AKL-001') located in"
+              + " 'Auckland | Tāmaki Makaurau'.");
+      assertDoesNotContain("Operator not created", true);
+    }
+    
+    @Test
+    public void T1_20_create_operator_maximum_length_name() throws Exception {
+      String longName = "A".repeat(255); // 255-character name
+      runCommands(CREATE_OPERATOR, "'" + longName + "'", "'AKL'", EXIT);
+    
+      assertContains(
+          "Successfully created operator '" + longName + "' ('A-AKL-001') located in"
+              + " 'Auckland | Tāmaki Makaurau'.");
+      assertDoesNotContain("Operator not created", true);
+    }
+    
+    @Test
+    public void T1_21_search_operators_case_insensitive() throws Exception {
+      runCommands(
+          CREATE_OPERATOR,
+          "'West Auckland Camel Treks'",
+          "'AKL'", //
+          SEARCH_OPERATORS,
+          "west auckland", //
+          EXIT);
+    
+      assertContains("Error! Incorrect number of arguments provided. Expected 1 argument for the \"SEARCH_OPERATORS\""
+          + " command");
+      assertDoesNotContain("There are no matching operators found.", true);
     }
   }
 
