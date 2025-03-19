@@ -2,7 +2,6 @@ package nz.ac.auckland.se281;
 
 import java.util.ArrayList;
 import java.util.regex.Matcher;
-
 import nz.ac.auckland.se281.Types.Location;
 
 public class OperatorManagementSystem {
@@ -15,34 +14,33 @@ public class OperatorManagementSystem {
   }
 
   public void searchOperators(String keyword) {
-    if ((keyword.contains(" ") && (keyword.startsWith("'") 
-        && keyword.endsWith("'"))) || keyword == null 
-        || keyword.trim().isEmpty()) {
-      MessageCli.WRONG_ARGUMENT_COUNT.printMessage(
-          "1", "", "SEARCH_OPERATORS");
-      return;
-    }
+    keyword = keyword.replaceAll("\\s+", " ").trim();
 
-    keyword = keyword.replaceAll("^'|'$", "").trim();
-
+    boolean operatorFound = false;
     ArrayList<Operator> matchingOperators = new ArrayList<>();
     for (Operator operator : operators) {
       if (keyword.equals("*")) {
         matchingOperators.add(operator);
+        operatorFound = true;
       } else if (operator.getName().toLowerCase().contains(keyword.toLowerCase())
-          || operator.getLocation().toLowerCase().contains(keyword.toLowerCase())) {
+          || operator.getLocation().toLowerCase().contains(keyword.toLowerCase())
+          || operator.getId().toLowerCase().contains(keyword.toLowerCase())) {
         matchingOperators.add(operator);
+        operatorFound = true;
       }
     }
 
-    if (matchingOperators.isEmpty()) {
+    if (operatorFound == false && !keyword.equals("*")) {
+      MessageCli.OPERATOR_NOT_FOUND.printMessage(keyword);
+      return;
+    } else if (matchingOperators.isEmpty()) {
       MessageCli.OPERATORS_FOUND.printMessage("are", "no", "s", ".");
     } else if (matchingOperators.size() == 1) {
       MessageCli.OPERATORS_FOUND.printMessage("is", "1", "", ":");
       Operator operator = matchingOperators.get(0);
       MessageCli.OPERATOR_ENTRY.printMessage(
           operator.getName(), operator.getId(), operator.getLocation());
-    } else {
+    } else if (matchingOperators.size() > 1) {
       MessageCli.OPERATORS_FOUND.printMessage(
           "are", String.valueOf(matchingOperators.size()), "s", ":");
       for (Operator operator : matchingOperators) {
@@ -56,7 +54,7 @@ public class OperatorManagementSystem {
     Location locationFound = Location.fromString(location);
     String locationAbbreviation = "";
 
-    if (operatorName.length() == 0 || operatorName == null) {
+    if (operatorName.trim().length() < 3 || operatorName == null) {
       MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(
           operatorName);
       return;

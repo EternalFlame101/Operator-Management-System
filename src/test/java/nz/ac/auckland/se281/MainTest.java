@@ -1029,20 +1029,58 @@ public class MainTest {
               + " 'Auckland | Tāmaki Makaurau'.");
       assertDoesNotContain("Operator not created", true);
     }
-    
+
     @Test
-    public void T1_21_search_operators_case_insensitive() throws Exception {
+    public void T1_21_search_operators_valid_but_not_found() throws Exception {
+        runCommands(
+            CREATE_OPERATOR,
+            "'West Auckland Camel Treks'",
+            "'AKL'", //
+            CREATE_OPERATOR,
+            "'Volcano Bungee Jump'",
+            "'AKL'", //
+            SEARCH_OPERATORS,
+            "'Hamilton'", // Valid input, but no operators in Hamilton
+            EXIT);
+
+        assertContains("Operator not found: ");
+        assertDoesNotContain("There are", true);
+        assertDoesNotContain("Error! Incorrect number of arguments provided.", true);
+    }
+
+    @Test
+    public void T1_22_search_operators_location_abbreviation() throws Exception {
+      runCommands(unpack(CREATE_14_OPERATORS, SEARCH_OPERATORS, "'akl'", EXIT));
+
+      assertContains("There are 2 matching operators found:");
+      assertContains(
+          "* West Auckland Camel Treks ('WACT-AKL-001' located in 'Auckland | Tāmaki Makaurau')");
+      assertContains(
+          "* Volcano Bungee Jump ('VBJ-AKL-002' located in 'Auckland | Tāmaki Makaurau')");
+      assertDoesNotContain("There is", true);
+      assertDoesNotContain("There are 14", true);
+    }
+
+    @Test
+    public void T1_23_search_operators_keyword_with_extra_spaces() throws Exception {
       runCommands(
           CREATE_OPERATOR,
           "'West Auckland Camel Treks'",
           "'AKL'", //
+          CREATE_OPERATOR,
+          "'Volcano Bungee Jump'",
+          "'AKL'", //
           SEARCH_OPERATORS,
-          "west auckland", //
+          "'Tāmaki   Makaurau'", // Keyword with extra spaces in the middle
           EXIT);
-    
-      assertContains("Error! Incorrect number of arguments provided. Expected 1 argument for the \"SEARCH_OPERATORS\""
-          + " command");
-      assertDoesNotContain("There are no matching operators found.", true);
+
+      assertContains("There are 2 matching operators found:");
+      assertContains(
+          "* West Auckland Camel Treks ('WACT-AKL-001' located in 'Auckland | Tāmaki Makaurau')");
+      assertContains(
+          "* Volcano Bungee Jump ('VBJ-AKL-002' located in 'Auckland | Tāmaki Makaurau')");
+      assertDoesNotContain("There is", true);
+      assertDoesNotContain("Error! Incorrect number of arguments provided.", true);
     }
   }
 
