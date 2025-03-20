@@ -1,7 +1,6 @@
 package nz.ac.auckland.se281;
 
 import java.util.ArrayList;
-import java.util.regex.Matcher;
 import nz.ac.auckland.se281.Types.Location;
 
 public class OperatorManagementSystem {
@@ -16,17 +15,14 @@ public class OperatorManagementSystem {
   public void searchOperators(String keyword) {
     keyword = keyword.replaceAll("\\s+", " ").trim();
 
-    boolean operatorFound = false;
     ArrayList<Operator> matchingOperators = new ArrayList<>();
     for (Operator operator : operators) {
       if (keyword.equals("*")) {
         matchingOperators.add(operator);
-        operatorFound = true;
       } else if (operator.getName().toLowerCase().contains(keyword.toLowerCase())
           || operator.getLocation().toLowerCase().contains(keyword.toLowerCase())
           || operator.getId().toLowerCase().contains(keyword.toLowerCase())) {
         matchingOperators.add(operator);
-        operatorFound = true;
       }
     }
 
@@ -92,14 +88,14 @@ public class OperatorManagementSystem {
     }
 
     locationAbbreviation += "-" + locationFound.getLocationAbbreviation()
-    + "-" + String.format("%03d", threeDigitNumberBase);
+        + "-" + String.format("%03d", threeDigitNumberBase);
 
     Operator operator = new Operator(operatorName, locationAsString,
         locationAbbreviation);
     operators.add(operator);
 
     MessageCli.OPERATOR_CREATED.printMessage(
-      operatorName, locationAbbreviation, locationAsString);
+        operatorName, locationAbbreviation, locationAsString);
   }
 
   public void viewActivities(String operatorId) {
