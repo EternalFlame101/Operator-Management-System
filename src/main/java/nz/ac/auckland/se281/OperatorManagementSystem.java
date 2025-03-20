@@ -30,10 +30,7 @@ public class OperatorManagementSystem {
       }
     }
 
-    if (operatorFound == false && !keyword.equals("*")) {
-      MessageCli.OPERATOR_NOT_FOUND.printMessage(keyword);
-      return;
-    } else if (matchingOperators.isEmpty()) {
+    if (matchingOperators.isEmpty()) {
       MessageCli.OPERATORS_FOUND.printMessage("are", "no", "s", ".");
     } else if (matchingOperators.size() == 1) {
       MessageCli.OPERATORS_FOUND.printMessage("is", "1", "", ":");
@@ -66,19 +63,16 @@ public class OperatorManagementSystem {
       return;
     }
 
-    String operatorNameForAbbreviation = operatorName.replaceAll(
-        "[^a-zA-Z' ]", "").trim().replaceAll("\\s+", " ");
-    if (operatorNameForAbbreviation.isEmpty()
-        || operatorNameForAbbreviation.length() < 3) {
+    if (operatorName.isEmpty()
+        || operatorName.length() < 3) {
       MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(
           operatorName);
       return;
     }
 
     String locationAsString = locationFound.getFullName();
-    String normalizedOperatorName = operatorName.toLowerCase();
     if (operators.stream().anyMatch(operator -> operator.getName()
-            .toLowerCase().equals(normalizedOperatorName)
+            .toLowerCase().equals(operatorName.toLowerCase())
         && operator.getLocation().equals(locationAsString))) {
       MessageCli.OPERATOR_NOT_CREATED_ALREADY_EXISTS_SAME_LOCATION
           .printMessage(operatorName, locationAsString);
@@ -92,21 +86,20 @@ public class OperatorManagementSystem {
       }
     }
 
-    for (String word : operatorNameForAbbreviation.split(" ")) {
+    for (String word : operatorName.split(" ")) {
       char firstLetter = word.charAt(0);
       locationAbbreviation += firstLetter;
     }
 
     locationAbbreviation += "-" + locationFound.getLocationAbbreviation()
-        + "-00" + threeDigitNumberBase;
+    + "-" + String.format("%03d", threeDigitNumberBase);
 
     Operator operator = new Operator(operatorName, locationAsString,
         locationAbbreviation);
     operators.add(operator);
 
-    String escapedOperatorName = Matcher.quoteReplacement(operatorName);
     MessageCli.OPERATOR_CREATED.printMessage(
-        escapedOperatorName, locationAbbreviation, locationAsString);
+      operatorName, locationAbbreviation, locationAsString);
   }
 
   public void viewActivities(String operatorId) {

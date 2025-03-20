@@ -1010,17 +1010,7 @@ public class MainTest {
     }
     
     @Test
-    public void T1_19_create_operator_name_with_special_characters() throws Exception {
-      runCommands(CREATE_OPERATOR, "'@West! Camel# Treks$'", "'AKL'", EXIT);
-    
-      assertContains(
-          "Successfully created operator '@West! Camel# Treks$' ('WCT-AKL-001') located in"
-              + " 'Auckland | Tāmaki Makaurau'.");
-      assertDoesNotContain("Operator not created", true);
-    }
-    
-    @Test
-    public void T1_20_create_operator_maximum_length_name() throws Exception {
+    public void T1_19_create_operator_maximum_length_name() throws Exception {
       String longName = "A".repeat(255); // 255-character name
       runCommands(CREATE_OPERATOR, "'" + longName + "'", "'AKL'", EXIT);
     
@@ -1031,25 +1021,7 @@ public class MainTest {
     }
 
     @Test
-    public void T1_21_search_operators_valid_but_not_found() throws Exception {
-        runCommands(
-            CREATE_OPERATOR,
-            "'West Auckland Camel Treks'",
-            "'AKL'", //
-            CREATE_OPERATOR,
-            "'Volcano Bungee Jump'",
-            "'AKL'", //
-            SEARCH_OPERATORS,
-            "'Hamilton'", // Valid input, but no operators in Hamilton
-            EXIT);
-
-        assertContains("Operator not found: ");
-        assertDoesNotContain("There are", true);
-        assertDoesNotContain("Error! Incorrect number of arguments provided.", true);
-    }
-
-    @Test
-    public void T1_22_search_operators_location_abbreviation() throws Exception {
+    public void T1_20_search_operators_location_abbreviation() throws Exception {
       runCommands(unpack(CREATE_14_OPERATORS, SEARCH_OPERATORS, "'akl'", EXIT));
 
       assertContains("There are 2 matching operators found:");
@@ -1062,7 +1034,7 @@ public class MainTest {
     }
 
     @Test
-    public void T1_23_search_operators_keyword_with_extra_spaces() throws Exception {
+    public void T1_21_search_operators_keyword_with_extra_spaces() throws Exception {
       runCommands(
           CREATE_OPERATOR,
           "'West Auckland Camel Treks'",
@@ -1081,6 +1053,49 @@ public class MainTest {
           "* Volcano Bungee Jump ('VBJ-AKL-002' located in 'Auckland | Tāmaki Makaurau')");
       assertDoesNotContain("There is", true);
       assertDoesNotContain("Error! Incorrect number of arguments provided.", true);
+    }
+
+    @Test
+    public void T1_22_create_10_operators_same_location() throws Exception {
+        // Create 10 operators in the same location (AKL)
+        runCommands(
+          CREATE_OPERATOR,
+          "'West Auckland Camel Trek'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Auckland'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Aucklan'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Auckla'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Auckl'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Auck'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Auc'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Au'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West A'",
+          "'AKL'", //
+          CREATE_OPERATOR,
+          "'West Auckland Camel Treks'",
+          "'AKL'", //
+          SEARCH_OPERATORS,
+          "'Tāmaki   Makaurau'", // Keyword with extra spaces in the middle
+          EXIT);
+    
+        // Verify the IDs of the 10th operator
+        assertContains("* West Auckland Camel Treks ('WACT-AKL-010' located in 'Auckland | Tāmaki Makaurau')");
+        assertDoesNotContain("Error", true);
     }
   }
 
