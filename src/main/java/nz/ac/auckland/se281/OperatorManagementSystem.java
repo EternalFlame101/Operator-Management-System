@@ -113,7 +113,20 @@ public class OperatorManagementSystem {
       return;
     }
 
-    ActivityType.fromString(activityType);
+    Operator ActivityOperator = null;
+    for (Operator operator : operators) {
+        if (operator.getId().equals(operatorId)) {
+            ActivityOperator = operator;
+            break;
+        }
+    }
+
+    if (ActivityOperator == null) {
+        MessageCli.ACTIVITY_NOT_CREATED_INVALID_OPERATOR_ID.printMessage(operatorId);
+        return;
+    }
+
+    ActivityType type = ActivityType.fromString(activityType);
 
     MessageCli.ACTIVITY_CREATED.printMessage(
         activityName, activityType, operatorId, operatorId);
