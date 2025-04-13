@@ -185,7 +185,8 @@ public class OperatorManagementSystem {
       for (Activity activity : operator.getActivities()) {
         if (keyword.equals("*")) {
           matchingActivities.add(activity);
-        } else if (activity.getName().toLowerCase().contains(keyword.toLowerCase())
+        } else if (activity.getType() == ActivityType.fromString(keyword)
+            || activity.getName().toLowerCase().contains(keyword.toLowerCase())
             || activity.getId().toLowerCase().contains(keyword.toLowerCase())) {
           matchingActivities.add(activity);
         }
