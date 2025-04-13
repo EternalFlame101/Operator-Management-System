@@ -31,7 +31,7 @@ public class Operator {
 
   public List<Activity> getActivities() {
     return activities;
-}
+  }
 
   public void addActivity(Activity activity) {
       activities.add(activity);

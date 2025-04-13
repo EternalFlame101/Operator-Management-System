@@ -169,7 +169,7 @@ public class OperatorManagementSystem {
 
     String activityId = operatorId + "-" + String.format("%03d", threeDigitNumberBase);
 
-    Activity activity = new Activity(activityName, type, activityId, ActivityOperator.getName());
+    Activity activity = new Activity(activityName, type, activityId, ActivityOperator.getName(), ActivityOperator.getLocation());
     ActivityOperator.addActivity(activity);
 
     MessageCli.ACTIVITY_CREATED.printMessage(
@@ -183,15 +183,33 @@ public class OperatorManagementSystem {
 
     for (Operator operator : operators) {
       for (Activity activity : operator.getActivities()) {
-        if (keyword.equals("*")) {
-          matchingActivities.add(activity);
-        } else if (activity.getType() == ActivityType.fromString(keyword)
-            || activity.getName().toLowerCase().contains(keyword.toLowerCase())
-            || activity.getId().toLowerCase().contains(keyword.toLowerCase())) {
-          matchingActivities.add(activity);
-        }
+
+          String locationName = activity.getId();
+          String[] parts = locationName.split("-"); 
+          String locationAbb = parts[1];
+
+          Location location = Location.fromString(locationAbb);
+
+          if (location == null) {
+              continue; // Skip this activity if the location is invalid
+          }
+
+          String locationEnglish = location.getNameEnglish().toLowerCase();
+          String locationTeReo = location.getNameTeReo().toLowerCase();
+          String locationAbbreviation = location.getLocationAbbreviation().toLowerCase();
+
+          if (keyword.equals("*")) {
+              matchingActivities.add(activity);
+          } else if (activity.getType() == ActivityType.fromString(keyword)
+                  || activity.getName().toLowerCase().contains(keyword.toLowerCase())
+                  || activity.getId().toLowerCase().contains(keyword.toLowerCase())
+                  || locationEnglish.contains(keyword.toLowerCase())
+                  || locationTeReo.contains(keyword.toLowerCase())
+                  || locationAbbreviation.contains(keyword.toLowerCase())) {
+              matchingActivities.add(activity);
+          }
       }
-    }
+  }
 
     if (matchingActivities.isEmpty()) {
       MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
