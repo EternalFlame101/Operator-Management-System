@@ -3,37 +3,32 @@ package nz.ac.auckland.se281;
 import nz.ac.auckland.se281.Types.ActivityType;
 
 public class Activity {
-    private String name;
-    private ActivityType type;
-    private String id;
-    private String locationName;
-    private String location;
 
-    public Activity(String name, ActivityType type, String id, String locationName, String location) {
-        this.name = name;
-        this.type = type;
-        this.id = id;
-        this.locationName = locationName;
-        this.location = location;
-    }
+  private String name;
+  private ActivityType type;
+  private String id;
+  private String locationName;
 
-    public String getName() {
-        return name;
-    }
+  public Activity(String name, ActivityType type, String id, String locationName) {
+      this.name = name;
+      this.type = type;
+      this.id = id;
+      this.locationName = locationName;
+  }
 
-    public ActivityType getType() {
-        return type;
-    }
+  public String getName() {
+      return name;
+  }
 
-    public String getId() {
-        return id;
-    }
+  public ActivityType getType() {
+      return type;
+  }
 
-    public String getLocationName() {
-      return locationName;
-    }
+  public String getId() {
+      return id;
+  }
 
-    public String getLocation() {
-        return location;
-    }
+  public String getLocationName() {
+    return locationName;
+  }
 }

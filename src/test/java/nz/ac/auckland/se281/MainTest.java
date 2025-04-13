@@ -1097,6 +1097,162 @@ public class MainTest {
         assertContains("* West Auckland Camel Treks ('WACT-AKL-010' located in 'Auckland | Tāmaki Makaurau')");
         assertDoesNotContain("Error", true);
     }
+
+    @Test
+    public void T2_16_create_activity_invalid_name() throws Exception {
+        // Attempt to create an activity with a name less than 3 characters
+        runCommands(
+            CREATE_OPERATOR,
+            "'West Auckland Camel Treks'",
+            "'AKL'", //
+            CREATE_ACTIVITY,
+            "'Hi'",
+            "ADVENTURE",
+            "'WACT-AKL-001'",
+            EXIT);
+    
+        // Verify the error message for invalid activity name
+        assertContains("Activity not created: 'Hi' is not a valid activity name.");
+        assertDoesNotContain("Successfully created activity", true);
+    }
+
+    @Test
+    public void T2_17_create_activity_invalid_operator_id() throws Exception {
+        // Attempt to create an activity with a non-existent operator ID
+        runCommands(
+            CREATE_OPERATOR,
+            "'West Auckland Camel Treks'",
+            "'AKL'", //
+            CREATE_ACTIVITY,
+            "'Bethells Beach Camel Trek'",
+            "ADVENTURE",
+            "'INVALID-ID'",
+            EXIT);
+
+        // Verify the error message for invalid operator ID
+        assertContains("Activity not created: 'INVALID-ID' is an invalid operator ID.");
+        assertDoesNotContain("Successfully created activity", true);
+    }
+
+    @Test
+    public void T2_18_view_activities_invalid_operator() throws Exception {
+        // Attempt to view activities for a non-existent operator ID
+        runCommands(
+            CREATE_OPERATOR,
+            "'West Auckland Camel Treks'",
+            "'AKL'", //
+            VIEW_ACTIVITIES,
+            "'INVALID-ID'",
+            EXIT);
+
+        // Verify the error message for invalid operator ID
+        assertContains("Operator not found: 'INVALID-ID' is an invalid operator ID.");
+        assertDoesNotContain("There is", true);
+        assertDoesNotContain("There are", true);
+    }
+
+    @Test
+    public void T2_19_view_activities_no_activities() throws Exception {
+        // Create an operator with no activities
+        runCommands(
+            CREATE_OPERATOR,
+            "'West Auckland Camel Treks'",
+            "'AKL'", //
+            VIEW_ACTIVITIES,
+            "'WACT-AKL-001'",
+            EXIT);
+    
+        // Verify the message for no activities
+        assertContains("There are no matching activities found.");
+        assertDoesNotContain("There is", true);
+    }
+
+    @Test
+    public void T2_20_search_activities_all() throws Exception {
+        // Create operators and activities
+        runCommands(
+            CREATE_OPERATOR,
+            "'West Auckland Camel Treks'",
+            "'AKL'", //
+            CREATE_ACTIVITY,
+            "'Bethells Beach Camel Trek'",
+            "Adventure",
+            "'WACT-AKL-001'",
+            CREATE_ACTIVITY,
+            "'Lava Lookout Walk'",
+            "Scenic",
+            "'WACT-AKL-001'",
+            SEARCH_ACTIVITIES,
+            "*",
+            EXIT);
+    
+        // Verify that all activities are printed
+        assertContains("There are 2 matching activities found:");
+        assertContains("* Bethells Beach Camel Trek: [WACT-AKL-001-001/Adventure] offered by West Auckland Camel Treks");
+        assertContains("* Lava Lookout Walk: [WACT-AKL-001-002/Scenic] offered by West Auckland Camel Treks");
+        assertDoesNotContain("There is", true);
+    }
+
+    @Test
+    public void T2_21_search_activities_by_keyword() throws Exception {
+        // Create operators and activities
+        runCommands(
+            CREATE_OPERATOR,
+            "'Nelson UFO Watching'",
+            "'NSN'", //
+            CREATE_ACTIVITY,
+            "'Stars or Spaceships?'",
+            "Scenic",
+            "'NUW-NSN-001'",
+            CREATE_ACTIVITY,
+            "'Meteorites & Meat Pies'",
+            "Food",
+            "'NUW-NSN-001'",
+            SEARCH_ACTIVITIES,
+            "Whakatu",
+            EXIT);
+    
+        // Verify that matching activities are printed
+        assertContains("There are 2 matching activities found:");
+        assertContains("* Stars or Spaceships?: [NUW-NSN-001-001/Scenic] offered by Nelson UFO Watching");
+        assertContains("* Meteorites & Meat Pies: [NUW-NSN-001-002/Food] offered by Nelson UFO Watching");
+        assertDoesNotContain("There is", true);
+    }
+
+    @Test
+    public void T2_22_search_activities_case_insensitive() throws Exception {
+        // Create operators and activities
+        runCommands(
+            CREATE_OPERATOR,
+            "'Volcano Bungee Jump'",
+            "'AKL'", //
+            CREATE_ACTIVITY,
+            "'Lava Lookout Walk'",
+            "Scenic",
+            "'VBJ-AKL-001'",
+            SEARCH_ACTIVITIES,
+            "lava",
+            EXIT);
+    
+        // Verify that the matching activity is printed
+        assertContains("There is 1 matching activity found:");
+        assertContains("* Lava Lookout Walk: [VBJ-AKL-001-001/Scenic] offered by Volcano Bungee Jump");
+        assertDoesNotContain("There are", true);
+    }
+
+    @Test
+    public void T2_23_create_operator_invalid_location() throws Exception {
+        // Attempt to create an operator with an invalid location
+        runCommands(
+            CREATE_OPERATOR,
+            "'Invalid Operator'",
+            "'XYZ'",
+            EXIT);
+    
+        // Verify the error message for invalid location
+        assertContains("Operator not created: 'XYZ' is an invalid location.");
+        assertDoesNotContain("Successfully created operator", true);
+    }
   }
 
   private static final Object[] CREATE_14_OPERATORS =
