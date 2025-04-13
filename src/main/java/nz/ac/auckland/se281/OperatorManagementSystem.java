@@ -1,6 +1,8 @@
 package nz.ac.auckland.se281;
 
 import java.util.ArrayList;
+
+import nz.ac.auckland.se281.Types.ActivityType;
 import nz.ac.auckland.se281.Types.Location;
 
 public class OperatorManagementSystem {
@@ -104,7 +106,17 @@ public class OperatorManagementSystem {
 
   public void createActivity(String activityName, String activityType,
       String operatorId) {
-    // TODO implement
+    
+    if (activityName == null || activityName.trim().length() < 3) {
+      MessageCli.ACTIVITY_NOT_CREATED_INVALID_ACTIVITY_NAME.printMessage(
+          activityName);
+      return;
+    }
+
+    ActivityType.fromString(activityType);
+
+    MessageCli.ACTIVITY_CREATED.printMessage(
+        activityName, activityType, operatorId, operatorId);
   }
 
   public void searchActivities(String keyword) {
