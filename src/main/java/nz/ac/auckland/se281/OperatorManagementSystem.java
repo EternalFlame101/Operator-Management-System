@@ -118,22 +118,22 @@ public class OperatorManagementSystem {
       MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
     } else if (ActivityOperator.getActivities().size() == 1) {
       MessageCli.ACTIVITIES_FOUND.printMessage(
-          "are", String.valueOf(ActivityOperator.getActivities().size()), "y", ":");
-        for (Activity activity : ActivityOperator.getActivities()) {
-          MessageCli.ACTIVITY_ENTRY.printMessage(
-              activity.getName(), activity.getType().getName(), activity.getId(),
-              ActivityOperator.getName());
-        } 
-      } else if (ActivityOperator.getActivities().size() > 1) {
-        MessageCli.ACTIVITIES_FOUND.printMessage(
-            "are", String.valueOf(ActivityOperator.getActivities().size()), "ies", ":");
-        for (Activity activity : ActivityOperator.getActivities()) {
-          MessageCli.ACTIVITY_ENTRY.printMessage(
-              activity.getName(), activity.getType().getName(), activity.getId(),
-              ActivityOperator.getName());
-        }
+        "are", String.valueOf(ActivityOperator.getActivities().size()), "y", ":");
+      for (Activity activity : ActivityOperator.getActivities()) {
+        MessageCli.ACTIVITY_ENTRY.printMessage(
+            activity.getName(), activity.getType().getName(), activity.getId(),
+            ActivityOperator.getName());
+      } 
+    } else if (ActivityOperator.getActivities().size() > 1) {
+      MessageCli.ACTIVITIES_FOUND.printMessage(
+          "are", String.valueOf(ActivityOperator.getActivities().size()), "ies", ":");
+      for (Activity activity : ActivityOperator.getActivities()) {
+        MessageCli.ACTIVITY_ENTRY.printMessage(
+            activity.getName(), activity.getType().getName(), activity.getId(),
+            ActivityOperator.getName());
       }
     }
+  }
 
   public void createActivity(String activityName, String activityType,
       String operatorId) {
@@ -162,7 +162,7 @@ public class OperatorManagementSystem {
     int threeDigitNumberBase = 1;
     for (Operator operator : operators) {
       if (operator.getId().contains(operatorId)) {
-        threeDigitNumberBase = operator.getActivities().size() + 1; // Count existing activities
+        threeDigitNumberBase = operator.getActivities().size() + 1;
         break;
       }
     }
@@ -177,7 +177,38 @@ public class OperatorManagementSystem {
   }
 
   public void searchActivities(String keyword) {
-    // TODO implement
+    keyword = keyword.replaceAll("\\s+", " ").trim();
+
+    ArrayList<Activity> matchingActivities = new ArrayList<>();
+    for (Operator operator : operators) {
+      for (Activity activity : operator.getActivities()) {
+        if (keyword.equals("*")) {
+          matchingActivities.add(activity);
+        } else if (activity.getName().toLowerCase().contains(keyword.toLowerCase())
+            || activity.getId().toLowerCase().contains(keyword.toLowerCase())) {
+          matchingActivities.add(activity);
+        }
+      }
+    }
+
+    if (matchingActivities.isEmpty()) {
+      MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
+    } else if (matchingActivities.size() == 1) {
+      MessageCli.ACTIVITIES_FOUND.printMessage(
+          "is", String.valueOf(matchingActivities.size()), "y", ":");
+      Activity activity = matchingActivities.get(0);
+      MessageCli.ACTIVITY_ENTRY.printMessage(
+          activity.getName(), activity.getType().getName(), activity.getId(),
+          activity.getId());
+    } else if (matchingActivities.size() > 1) {
+      MessageCli.ACTIVITIES_FOUND.printMessage(
+          "are", String.valueOf(matchingActivities.size()), "ies", ":");
+      for (Activity activity : matchingActivities) {
+        MessageCli.ACTIVITY_ENTRY.printMessage(
+            activity.getName(), activity.getType().getName(), activity.getId(),
+            activity.getId());
+      }
+    }
   }
 
   public void addPublicReview(String activityId, String[] options) {
