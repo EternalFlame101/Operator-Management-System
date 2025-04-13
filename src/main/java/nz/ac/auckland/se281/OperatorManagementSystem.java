@@ -142,7 +142,7 @@ public class OperatorManagementSystem {
     ActivityOperator.addActivity(activity);
 
     MessageCli.ACTIVITY_CREATED.printMessage(
-        activityName, activityId, activityType, operatorId);
+        activityName, activityId, activityType, ActivityOperator.getName());
   }
 
   public void searchActivities(String keyword) {
