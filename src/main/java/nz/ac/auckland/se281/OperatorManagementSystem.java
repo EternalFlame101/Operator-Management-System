@@ -8,7 +8,7 @@ import nz.ac.auckland.se281.Types.Location;
 public class OperatorManagementSystem {
 
   private ArrayList<Operator> operators;
-
+  
   // Do not change the parameters of the constructor
   public OperatorManagementSystem() {
     this.operators = new ArrayList<>();
@@ -122,7 +122,7 @@ public class OperatorManagementSystem {
       for (Activity activity : ActivityOperator.getActivities()) {
         MessageCli.ACTIVITY_ENTRY.printMessage(
             activity.getName(), activity.getId(), activity.getType().getName(),
-            ActivityOperator.getName());
+            activity.getLocationName());
       } 
     } else if (ActivityOperator.getActivities().size() > 1) {
       MessageCli.ACTIVITIES_FOUND.printMessage(
@@ -130,7 +130,7 @@ public class OperatorManagementSystem {
       for (Activity activity : ActivityOperator.getActivities()) {
         MessageCli.ACTIVITY_ENTRY.printMessage(
             activity.getName(), activity.getId(), activity.getType().getName(),
-            ActivityOperator.getName());
+            activity.getLocationName());
       }
     }
   }
@@ -169,7 +169,7 @@ public class OperatorManagementSystem {
 
     String activityId = operatorId + "-" + String.format("%03d", threeDigitNumberBase);
 
-    Activity activity = new Activity(activityName, type, activityId);
+    Activity activity = new Activity(activityName, type, activityId, ActivityOperator.getName());
     ActivityOperator.addActivity(activity);
 
     MessageCli.ACTIVITY_CREATED.printMessage(
@@ -180,6 +180,7 @@ public class OperatorManagementSystem {
     keyword = keyword.replaceAll("\\s+", " ").trim();
 
     ArrayList<Activity> matchingActivities = new ArrayList<>();
+
     for (Operator operator : operators) {
       for (Activity activity : operator.getActivities()) {
         if (keyword.equals("*")) {
@@ -199,14 +200,14 @@ public class OperatorManagementSystem {
       Activity activity = matchingActivities.get(0);
       MessageCli.ACTIVITY_ENTRY.printMessage(
           activity.getName(), activity.getId(), activity.getType().getName(), 
-          activity.getId());
+          activity.getLocationName());
     } else if (matchingActivities.size() > 1) {
       MessageCli.ACTIVITIES_FOUND.printMessage(
           "are", String.valueOf(matchingActivities.size()), "ies", ":");
       for (Activity activity : matchingActivities) {
         MessageCli.ACTIVITY_ENTRY.printMessage(
             activity.getName(), activity.getId(), activity.getType().getName(), 
-            activity.getId());
+            activity.getLocationName());
       }
     }
   }

@@ -6,11 +6,13 @@ public class Activity {
     private String name;
     private ActivityType type;
     private String id;
+    private String locationName;
 
-    public Activity(String name, ActivityType type, String id) {
+    public Activity(String name, ActivityType type, String id, String locationName) {
         this.name = name;
         this.type = type;
         this.id = id;
+        this.locationName = locationName;
     }
 
     public String getName() {
@@ -24,4 +26,8 @@ public class Activity {
     public String getId() {
         return id;
     }
+
+    public String getLocationName() {
+      return locationName;
+  }
 }
