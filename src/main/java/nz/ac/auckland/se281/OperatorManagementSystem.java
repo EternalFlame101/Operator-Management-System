@@ -101,8 +101,39 @@ public class OperatorManagementSystem {
   }
 
   public void viewActivities(String operatorId) {
-    // TODO implement
-  }
+    Operator ActivityOperator = null;
+    for (Operator operator : operators) {
+        if (operator.getId().equals(operatorId)) {
+            ActivityOperator = operator;
+            break;
+        }
+    }
+
+    if (ActivityOperator == null) {
+      MessageCli.OPERATOR_NOT_FOUND.printMessage(operatorId);
+      return;
+    }
+
+    if (ActivityOperator.getActivities().isEmpty()) {
+      MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
+    } else if (ActivityOperator.getActivities().size() == 1) {
+      MessageCli.ACTIVITIES_FOUND.printMessage(
+          "are", String.valueOf(ActivityOperator.getActivities().size()), "y", ":");
+        for (Activity activity : ActivityOperator.getActivities()) {
+          MessageCli.ACTIVITY_ENTRY.printMessage(
+              activity.getName(), activity.getType().getName(), activity.getId(),
+              ActivityOperator.getName());
+        } 
+      } else if (ActivityOperator.getActivities().size() > 1) {
+        MessageCli.ACTIVITIES_FOUND.printMessage(
+            "are", String.valueOf(ActivityOperator.getActivities().size()), "ies", ":");
+        for (Activity activity : ActivityOperator.getActivities()) {
+          MessageCli.ACTIVITY_ENTRY.printMessage(
+              activity.getName(), activity.getType().getName(), activity.getId(),
+              ActivityOperator.getName());
+        }
+      }
+    }
 
   public void createActivity(String activityName, String activityType,
       String operatorId) {
