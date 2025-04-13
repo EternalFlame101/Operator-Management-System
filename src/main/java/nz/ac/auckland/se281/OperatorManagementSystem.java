@@ -128,8 +128,21 @@ public class OperatorManagementSystem {
 
     ActivityType type = ActivityType.fromString(activityType);
 
+    int threeDigitNumberBase = 1;
+    for (Operator operator : operators) {
+      if (operator.getId().contains(operatorId)) {
+        threeDigitNumberBase = operator.getActivities().size() + 1; // Count existing activities
+        break;
+      }
+    }
+
+    String activityId = operatorId + "-" + String.format("%03d", threeDigitNumberBase);
+
+    Activity activity = new Activity(activityName, type, activityId);
+    ActivityOperator.addActivity(activity);
+
     MessageCli.ACTIVITY_CREATED.printMessage(
-        activityName, activityType, operatorId, operatorId);
+        activityName, activityId, activityType, operatorId);
   }
 
   public void searchActivities(String keyword) {
