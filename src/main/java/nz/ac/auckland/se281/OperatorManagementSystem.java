@@ -121,7 +121,7 @@ public class OperatorManagementSystem {
         "are", String.valueOf(ActivityOperator.getActivities().size()), "y", ":");
       for (Activity activity : ActivityOperator.getActivities()) {
         MessageCli.ACTIVITY_ENTRY.printMessage(
-            activity.getName(), activity.getType().getName(), activity.getId(),
+            activity.getName(), activity.getId(), activity.getType().getName(),
             ActivityOperator.getName());
       } 
     } else if (ActivityOperator.getActivities().size() > 1) {
@@ -129,7 +129,7 @@ public class OperatorManagementSystem {
           "are", String.valueOf(ActivityOperator.getActivities().size()), "ies", ":");
       for (Activity activity : ActivityOperator.getActivities()) {
         MessageCli.ACTIVITY_ENTRY.printMessage(
-            activity.getName(), activity.getType().getName(), activity.getId(),
+            activity.getName(), activity.getId(), activity.getType().getName(),
             ActivityOperator.getName());
       }
     }
@@ -198,14 +198,14 @@ public class OperatorManagementSystem {
           "is", String.valueOf(matchingActivities.size()), "y", ":");
       Activity activity = matchingActivities.get(0);
       MessageCli.ACTIVITY_ENTRY.printMessage(
-          activity.getName(), activity.getType().getName(), activity.getId(),
+          activity.getName(), activity.getId(), activity.getType().getName(), 
           activity.getId());
     } else if (matchingActivities.size() > 1) {
       MessageCli.ACTIVITIES_FOUND.printMessage(
           "are", String.valueOf(matchingActivities.size()), "ies", ":");
       for (Activity activity : matchingActivities) {
         MessageCli.ACTIVITY_ENTRY.printMessage(
-            activity.getName(), activity.getType().getName(), activity.getId(),
+            activity.getName(), activity.getId(), activity.getType().getName(), 
             activity.getId());
       }
     }
