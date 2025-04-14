@@ -104,63 +104,63 @@ public class OperatorManagementSystem {
     Operator activityOperator = null;
 
     for (Operator operator : operators) {
-        if (operator.getId().equals(operatorId)) {
-            activityOperator = operator;
-            break;
-        }
+      if (operator.getId().equals(operatorId)) {
+        activityOperator = operator;
+        break;
+      }
     }
 
     if (activityOperator == null) {
-        MessageCli.OPERATOR_NOT_FOUND.printMessage(operatorId);
-        return;
+      MessageCli.OPERATOR_NOT_FOUND.printMessage(operatorId);
+      return;
     }
 
     int activityCount = activityOperator.getActivities().size();
 
     if (activityCount == 0) {
-        MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
+      MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
     } else {
-        String verb;
-        String plural;
+      String verb;
+      String plural;
 
-        if (activityCount == 1) {
-            verb = "is";
-            plural = "y";
-        } else {
-            verb = "are";
-            plural = "ies";
-        }
+      if (activityCount == 1) {
+        verb = "is";
+        plural = "y";
+      } else {
+        verb = "are";
+        plural = "ies";
+      }
 
-        MessageCli.ACTIVITIES_FOUND.printMessage(verb, String.valueOf(activityCount), plural, ":");
+      MessageCli.ACTIVITIES_FOUND.printMessage(verb, String.valueOf(activityCount), plural, ":");
 
-        for (Activity activity : activityOperator.getActivities()) {
-            MessageCli.ACTIVITY_ENTRY.printMessage(
-                activity.getName(),
-                activity.getId(),
-                activity.getType().getName(),
-                activity.getLocationName()
-            );
-        }
+      for (Activity activity : activityOperator.getActivities()) {
+        MessageCli.ACTIVITY_ENTRY.printMessage(
+          activity.getName(),
+          activity.getId(),
+          activity.getType().getName(),
+          activity.getLocationName()
+        );
+      }
     }
   }
 
   public void createActivity(String activityName, String activityType, String operatorId) {
     if (activityName == null || activityName.trim().length() < 3) {
-        MessageCli.ACTIVITY_NOT_CREATED_INVALID_ACTIVITY_NAME.printMessage(activityName);
-        return;
+      MessageCli.ACTIVITY_NOT_CREATED_INVALID_ACTIVITY_NAME.printMessage(activityName);
+      return;
     }
 
     Operator activityOperator = null;
     for (Operator operator : operators) {
-        if (operator.getId().equals(operatorId)) {
-            activityOperator = operator;
-            break;
-        }
+      if (operator.getId().equals(operatorId)) {
+        activityOperator = operator;
+        break;
+      }
     }
 
     if (activityOperator == null) {
-        MessageCli.ACTIVITY_NOT_CREATED_INVALID_OPERATOR_ID.printMessage(operatorId);
-        return;
+      MessageCli.ACTIVITY_NOT_CREATED_INVALID_OPERATOR_ID.printMessage(operatorId);
+      return;
     }
 
     ActivityType type = ActivityType.fromString(activityType);
@@ -172,10 +172,10 @@ public class OperatorManagementSystem {
     activityOperator.addActivity(activity);
 
     MessageCli.ACTIVITY_CREATED.printMessage(
-        activityName,
-        activityId,
-        activityType,
-        activityOperator.getName()
+      activityName,
+      activityId,
+      activityType,
+      activityOperator.getName()
     );
   }
 
@@ -184,55 +184,56 @@ public class OperatorManagementSystem {
     ArrayList<Activity> matchingActivities = new ArrayList<>();
 
     for (Operator operator : operators) {
-        for (Activity activity : operator.getActivities()) {
-            String[] parts = activity.getId().split("-");
-            String locationAbbreviation = parts[1];
+      for (Activity activity : operator.getActivities()) {
+        String[] parts = activity.getId().split("-");
+        String locationAbbreviation = parts[1];
 
-            Location location = Location.fromString(locationAbbreviation);
-            if (location == null) {
-                continue;
-            }
-
-            String locationEnglish = location.getNameEnglish().toLowerCase();
-            String locationTeReo = location.getNameTeReo().toLowerCase();
-            String locationAbbreviationLower = location.getLocationAbbreviation().toLowerCase();
-
-            if (keyword.equals("*") ||
-                activity.getType() == ActivityType.fromString(keyword) ||
-                activity.getName().toLowerCase().contains(keyword.toLowerCase()) ||
-                activity.getId().toLowerCase().contains(keyword.toLowerCase()) ||
-                locationEnglish.contains(keyword.toLowerCase()) ||
-                locationTeReo.contains(keyword.toLowerCase()) ||
-                locationAbbreviationLower.contains(keyword.toLowerCase())) {
-                matchingActivities.add(activity);
-            }
+        Location location = Location.fromString(locationAbbreviation);
+        if (location == null) {
+          continue;
         }
+
+        String locationEnglish = location.getNameEnglish().toLowerCase();
+        String locationTeReo = location.getNameTeReo().toLowerCase();
+        String locationAbbreviationLower = location.getLocationAbbreviation().toLowerCase();
+
+        if (keyword.equals("*")
+          || activity.getType() == ActivityType.fromString(keyword)
+          || activity.getName().toLowerCase().contains(keyword.toLowerCase())
+          || activity.getId().toLowerCase().contains(keyword.toLowerCase())
+          || locationEnglish.contains(keyword.toLowerCase())
+          || locationTeReo.contains(keyword.toLowerCase())
+          || locationAbbreviationLower.contains(keyword.toLowerCase())) {
+          matchingActivities.add(activity);
+        }
+      }
     }
 
     if (matchingActivities.isEmpty()) {
-        MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
+      MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
     } else {
-        String verb;
-        String plural;
+      String verb;
+      String plural;
 
-        if (matchingActivities.size() == 1) {
-            verb = "is";
-            plural = "y";
-        } else {
-            verb = "are";
-            plural = "ies";
-        }
+      if (matchingActivities.size() == 1) {
+        verb = "is";
+        plural = "y";
+      } else {
+        verb = "are";
+        plural = "ies";
+      }
 
-        MessageCli.ACTIVITIES_FOUND.printMessage(verb, String.valueOf(matchingActivities.size()), plural, ":");
+      MessageCli.ACTIVITIES_FOUND.printMessage(
+        verb, String.valueOf(matchingActivities.size()), plural, ":");
 
-        for (Activity activity : matchingActivities) {
-            MessageCli.ACTIVITY_ENTRY.printMessage(
-                activity.getName(),
-                activity.getId(),
-                activity.getType().getName(),
-                activity.getLocationName()
-            );
-        }
+      for (Activity activity : matchingActivities) {
+        MessageCli.ACTIVITY_ENTRY.printMessage(
+          activity.getName(),
+          activity.getId(),
+          activity.getType().getName(),
+          activity.getLocationName()
+        );
+      }
     }
   }
 

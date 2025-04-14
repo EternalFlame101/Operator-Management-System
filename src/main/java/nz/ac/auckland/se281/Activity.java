@@ -10,22 +10,22 @@ public class Activity {
   private String locationName;
 
   public Activity(String name, ActivityType type, String id, String locationName) {
-      this.name = name;
-      this.type = type;
-      this.id = id;
-      this.locationName = locationName;
+    this.name = name;
+    this.type = type;
+    this.id = id;
+    this.locationName = locationName;
   }
 
   public String getName() {
-      return name;
+    return name;
   }
 
   public ActivityType getType() {
-      return type;
+    return type;
   }
 
   public String getId() {
-      return id;
+    return id;
   }
 
   public String getLocationName() {

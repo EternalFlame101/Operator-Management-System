@@ -34,6 +34,6 @@ public class Operator {
   }
 
   public void addActivity(Activity activity) {
-      activities.add(activity);
+    activities.add(activity);
   }
 }
