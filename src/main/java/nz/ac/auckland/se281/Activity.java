@@ -1,6 +1,8 @@
 package nz.ac.auckland.se281;
 
 import nz.ac.auckland.se281.Types.ActivityType;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Activity {
 
@@ -8,12 +10,14 @@ public class Activity {
   private ActivityType type;
   private String id;
   private String locationName;
+  private List<Review> reviews;
 
   public Activity(String name, ActivityType type, String id, String locationName) {
     this.name = name;
     this.type = type;
     this.id = id;
     this.locationName = locationName;
+    this.reviews = new ArrayList<>();
   }
 
   public String getName() {
@@ -30,5 +34,13 @@ public class Activity {
 
   public String getLocationName() {
     return locationName;
+  }
+
+  public List<Review> getReviews() {
+    return reviews;
+  }
+
+  public void addReview(Review review) {
+    reviews.add(review);
   }
 }
