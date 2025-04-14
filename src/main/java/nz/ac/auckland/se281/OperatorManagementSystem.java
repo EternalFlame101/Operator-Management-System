@@ -529,6 +529,44 @@ public class OperatorManagementSystem {
   }
 
   public void displayTopActivities() {
-    // TODO implement
+    for (Types.Location location : Types.Location.values()) {
+      Activity topActivity = null;
+      double highestAverageRating = 0;
+
+      for (Activity activity : activities) {
+        if (activity.getLocationName().equals(location.getFullName())) {
+          double totalRating = 0;
+          int reviewCount = 0;
+
+          for (Review review : activity.getReviews()) {
+            if (review instanceof PublicReview || review instanceof ExpertReview) {
+              totalRating += review.getRating();
+              reviewCount++;
+            }
+          }
+
+          double averageRating;
+          if (reviewCount > 0) {
+              averageRating = totalRating / reviewCount;
+          } else {
+              averageRating = 0;
+          }
+
+          if (averageRating > highestAverageRating) {
+            highestAverageRating = averageRating;
+            topActivity = activity;
+          }
+        }
+      }
+
+      if (topActivity == null) {
+        MessageCli.NO_REVIEWED_ACTIVITIES.printMessage(location.getFullName());
+      } else {
+        MessageCli.TOP_ACTIVITY.printMessage(
+            location.getFullName(), topActivity.getName(), 
+            String.format("%.1f", highestAverageRating)
+        );
+      }
+    }
   }
 }
