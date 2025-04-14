@@ -1,6 +1,7 @@
 package nz.ac.auckland.se281;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import nz.ac.auckland.se281.Types.ActivityType;
 
@@ -118,15 +119,20 @@ public class OperatorManagementSystem {
       return;
     }
 
-    int activityCount = activityOperator.getActivities().size();
+    ArrayList<Activity> matchingActivities = new ArrayList<>();
+    for (Activity activity : activities) {
+        if (activity.getId().startsWith(operatorId)) {
+            matchingActivities.add(activity);
+        }
+    }
 
-    if (activityCount == 0) {
+    if (matchingActivities.isEmpty()) {
       MessageCli.ACTIVITIES_FOUND.printMessage("are", "no", "ies", ".");
     } else {
       String verb;
       String plural;
 
-      if (activityCount == 1) {
+      if (matchingActivities.size() == 1) {
         verb = "is";
         plural = "y";
       } else {
@@ -134,15 +140,17 @@ public class OperatorManagementSystem {
         plural = "ies";
       }
 
-      MessageCli.ACTIVITIES_FOUND.printMessage(verb, String.valueOf(activityCount), plural, ":");
+      MessageCli.ACTIVITIES_FOUND.printMessage(
+          verb, String.valueOf(matchingActivities.size()), plural, ":"
+      );
 
-      for (Activity activity : activityOperator.getActivities()) {
-        MessageCli.ACTIVITY_ENTRY.printMessage(
-            activity.getName(),
-            activity.getId(),
-            activity.getType().getName(),
-            activity.getLocationName()
-        );
+      for (Activity activity : matchingActivities) {
+          MessageCli.ACTIVITY_ENTRY.printMessage(
+              activity.getName(),
+              activity.getId(),
+              activity.getType().getName(),
+              activity.getLocationName()
+          );
       }
     }
   }
@@ -173,6 +181,7 @@ public class OperatorManagementSystem {
 
     Activity activity = new Activity(activityName, type, activityId, activityOperator.getName());
     activityOperator.addActivity(activity);
+    activities.add(activity);
 
     MessageCli.ACTIVITY_CREATED.printMessage(
       activityName,
@@ -186,29 +195,27 @@ public class OperatorManagementSystem {
     keyword = keyword.replaceAll("\\s+", " ").trim();
     ArrayList<Activity> matchingActivities = new ArrayList<>();
 
-    for (Operator operator : operators) {
-      for (Activity activity : operator.getActivities()) {
-        String[] parts = activity.getId().split("-");
-        String locationAbbreviation = parts[1];
+    for (Activity activity : activities) {
+      String[] parts = activity.getId().split("-");
+      String locationAbbreviation = parts[1];
 
-        Location location = Location.fromString(locationAbbreviation);
-        if (location == null) {
+      Location location = Location.fromString(locationAbbreviation);
+      if (location == null) {
           continue;
-        }
+      }
 
-        String locationEnglish = location.getNameEnglish().toLowerCase();
-        String locationTeReo = location.getNameTeReo().toLowerCase();
-        String locationAbbreviationLower = location.getLocationAbbreviation().toLowerCase();
+      String locationEnglish = location.getNameEnglish().toLowerCase();
+      String locationTeReo = location.getNameTeReo().toLowerCase();
+      String locationAbbreviationLower = location.getLocationAbbreviation().toLowerCase();
 
-        if (keyword.equals("*")
-            || activity.getType() == ActivityType.fromString(keyword)
-            || activity.getName().toLowerCase().contains(keyword.toLowerCase())
-            || activity.getId().toLowerCase().contains(keyword.toLowerCase())
-            || locationEnglish.contains(keyword.toLowerCase())
-            || locationTeReo.contains(keyword.toLowerCase())
-            || locationAbbreviationLower.contains(keyword.toLowerCase())) {
+      if (keyword.equals("*")
+          || activity.getType() == ActivityType.fromString(keyword)
+          || activity.getName().toLowerCase().contains(keyword.toLowerCase())
+          || activity.getId().toLowerCase().contains(keyword.toLowerCase())
+          || locationEnglish.contains(keyword.toLowerCase())
+          || locationTeReo.contains(keyword.toLowerCase())
+          || locationAbbreviationLower.contains(keyword.toLowerCase())) {
           matchingActivities.add(activity);
-        }
       }
     }
 
@@ -243,12 +250,10 @@ public class OperatorManagementSystem {
   public void addPublicReview(String activityId, String[] options) {
     Activity activity = null;
 
-    for (Operator operator : operators) {
-      for (Activity act : operator.getActivities()) {
-        if (act.getId().equals(activityId)) {
+    for (Activity act : activities) {
+      if (act.getId().equals(activityId)) {
           activity = act;
           break;
-        }
       }
     }
 
@@ -263,14 +268,18 @@ public class OperatorManagementSystem {
     String reviewText = options[3];
 
     if (rating < 1) {
-        rating = 1;
+      rating = 1;
     } else if (rating > 5) {
-        rating = 5;
+      rating = 5;
     }
 
-    long reviewCount = activity.getReviews().stream()
-        .filter(review -> review instanceof PublicReview)
-        .count();
+    int reviewCount = 0;
+    for (Review review : activity.getReviews()) {
+      if (review instanceof PublicReview) {
+        reviewCount++;
+      }
+    }
+
     String reviewId = activityId + "-R" + (reviewCount + 1);
 
     PublicReview review = new PublicReview(reviewId, reviewerName, isAnonymous, rating, reviewText);
@@ -282,12 +291,10 @@ public class OperatorManagementSystem {
   public void addPrivateReview(String activityId, String[] options) {
     Activity activity = null;
 
-    for (Operator operator : operators) {
-      for (Activity act : operator.getActivities()) {
-        if (act.getId().equals(activityId)) {
+    for (Activity act : activities) {
+      if (act.getId().equals(activityId)) {
           activity = act;
           break;
-        }
       }
     }
 
@@ -303,14 +310,18 @@ public class OperatorManagementSystem {
     boolean followUpRequested = options[4].equals("y");
 
     if (rating < 1) {
-        rating = 1;
+      rating = 1;
     } else if (rating > 5) {
-        rating = 5;
+      rating = 5;
     }
 
-    long reviewCount = activity.getReviews().stream()
-        .filter(review -> review instanceof PrivateReview)
-        .count();
+    int reviewCount = 0;
+    for (Review review : activity.getReviews()) {
+      if (review instanceof PrivateReview) {
+        reviewCount++;
+      }
+    }
+
     String reviewId = activityId + "-R" + (reviewCount + 1);
 
     PrivateReview review = new PrivateReview(reviewId, reviewerName, email, rating, reviewText, followUpRequested);
@@ -323,15 +334,15 @@ public class OperatorManagementSystem {
     Activity activity = null;
 
     for (Activity act : activities) {
-        if (act.getId().equals(activityId)) {
-            activity = act;
-            break;
-        }
+      if (act.getId().equals(activityId)) {
+          activity = act;
+          break;
+      }
     }
 
     if (activity == null) {
-        MessageCli.REVIEW_NOT_ADDED_INVALID_ACTIVITY_ID.printMessage(activityId);
-        return;
+      MessageCli.REVIEW_NOT_ADDED_INVALID_ACTIVITY_ID.printMessage(activityId);
+      return;
     }
 
     String reviewerName = options[0];
@@ -340,14 +351,18 @@ public class OperatorManagementSystem {
     boolean recommended = options[3].equals("y");
 
     if (rating < 1) {
-        rating = 1;
+      rating = 1;
     } else if (rating > 5) {
-        rating = 5;
+      rating = 5;
     }
 
-    long reviewCount = activity.getReviews().stream()
-        .filter(review -> review instanceof ExpertReview)
-        .count();
+    int reviewCount = 0;
+    for (Review review : activity.getReviews()) {
+      if (review instanceof ExpertReview) {
+        reviewCount++;
+      }
+    }
+
     String reviewId = activityId + "-R" + (reviewCount + 1);
 
     ExpertReview review = new ExpertReview(reviewId, reviewerName, rating, reviewText, recommended);
@@ -357,7 +372,43 @@ public class OperatorManagementSystem {
 }
 
   public void displayReviews(String activityId) {
-    // TODO implement
+    Activity activity = null;
+
+    for (Activity act : activities) {
+      if (act.getId().equals(activityId)) {
+        activity = act;
+        break;
+      }
+    }
+
+    if (activity == null) {
+        MessageCli.REVIEW_NOT_FOUND.printMessage(activityId);
+        return;
+    }
+
+    List<Review> reviews = activity.getReviews();
+    int reviewCount = reviews.size();
+
+    if (reviewCount == 0) {
+        MessageCli.REVIEWS_FOUND.printMessage("are", "no", "s", activity.getName());
+    } else {
+      String verb;
+      String plural;
+      
+      if (reviewCount == 1) {
+          verb = "is";
+          plural = "y";
+      } else {
+          verb = "are";
+          plural = "ies";
+      }
+
+      MessageCli.REVIEWS_FOUND.printMessage(verb, String.valueOf(reviewCount), plural, ":");
+
+      for (Review review : reviews) {
+          System.out.println(review.toString());
+      }
+    }
   }
 
   public void endorseReview(String reviewId) {
