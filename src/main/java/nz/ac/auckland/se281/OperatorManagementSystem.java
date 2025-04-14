@@ -499,7 +499,33 @@ public class OperatorManagementSystem {
   }
 
   public void uploadReviewImage(String reviewId, String imageName) {
-    // TODO implement
+    Activity activity = null;
+    Review review = null;
+
+    for (Activity act : activities) {
+      for (Review rev : act.getReviews()) {
+        if (rev.getId().equals(reviewId)) {
+          activity = act;
+          review = rev;
+          break;
+        }
+      }
+    }
+
+    if (activity == null || review == null) {
+      MessageCli.REVIEW_NOT_FOUND.printMessage(reviewId);
+      return;
+    }
+
+    if (!(review instanceof ExpertReview)) {
+      MessageCli.REVIEW_IMAGE_NOT_ADDED_NOT_EXPERT.printMessage(reviewId);
+      return;
+    }
+
+    ExpertReview privateReview = (ExpertReview) review;
+    privateReview.addImage(imageName);
+
+    MessageCli.REVIEW_IMAGE_ADDED.printMessage(reviewId);
   }
 
   public void displayTopActivities() {
