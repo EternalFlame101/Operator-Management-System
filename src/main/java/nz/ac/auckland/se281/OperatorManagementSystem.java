@@ -372,20 +372,68 @@ public class OperatorManagementSystem {
         MessageCli.REVIEWS_FOUND.printMessage("are", "no", "s", activity.getName());
     } else {
       String verb;
-      String plural;
+      String plural = "";
       
       if (reviewCount == 1) {
           verb = "is";
-          plural = "y";
       } else {
           verb = "are";
           plural = "ies";
       }
 
-      MessageCli.REVIEWS_FOUND.printMessage(verb, String.valueOf(reviewCount), plural, ":");
+      MessageCli.REVIEWS_FOUND.printMessage(verb, String.valueOf(reviewCount), plural, activity.getName());
 
       for (Review review : reviews) {
-          System.out.println(review.toString());
+        String reviewerName = review.getReviewerName();
+
+        if (review instanceof PublicReview) {
+          PublicReview publicReview = (PublicReview) review;
+          if (publicReview.isAnonymous()) {
+              reviewerName = "Anonymous";
+          }
+        }
+
+        String reviewType = "";
+
+        if (review instanceof PublicReview) {
+          reviewType = "Public";
+        } else if (review instanceof PrivateReview) {
+          reviewType = "Private";
+        } else if (review instanceof ExpertReview) {
+          reviewType = "Expert";
+        }
+
+        MessageCli.REVIEW_ENTRY_HEADER.printMessage(
+            String.valueOf(review.getRating()),
+            "5", 
+            reviewType,
+            review.getId(),
+            reviewerName
+        );
+
+        MessageCli.REVIEW_ENTRY_REVIEW_TEXT.printMessage(review.getReviewText());
+
+        if (review instanceof PublicReview) {
+            PublicReview publicReview = (PublicReview) review;
+            if (publicReview.isEndorsed()) {
+                MessageCli.REVIEW_ENTRY_ENDORSED.printMessage();
+            }
+        } else if (review instanceof PrivateReview) {
+            PrivateReview privateReview = (PrivateReview) review;
+            if (privateReview.isFollowUpRequested() && privateReview.getOperatorResponse().equals("-")) {
+                MessageCli.REVIEW_ENTRY_FOLLOW_UP.printMessage(privateReview.getEmail());
+            } else {
+                MessageCli.REVIEW_ENTRY_RESOLVED.printMessage(privateReview.getOperatorResponse());
+            }
+        } else if (review instanceof ExpertReview) {
+            ExpertReview expertReview = (ExpertReview) review;
+            if (expertReview.isRecommended()) {
+                MessageCli.REVIEW_ENTRY_RECOMMENDED.printMessage();
+            }
+            if (!expertReview.getImages().isEmpty()) {
+                MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(", ", expertReview.getImages()));
+            }
+        }
       }
     }
   }

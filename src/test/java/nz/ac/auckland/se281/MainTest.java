@@ -604,7 +604,7 @@ public class MainTest {
     }
 
     @Test
-    public void T3_xx_add_reviews_different_activities_correct_ids() throws Exception {
+    public void T3_06_add_reviews_different_activities_correct_ids() throws Exception {
       runCommands(
           unpack(
               CREATE_14_OPERATORS,
