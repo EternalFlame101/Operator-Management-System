@@ -1253,6 +1253,189 @@ public class MainTest {
         assertContains("Operator not created: 'XYZ' is an invalid location.");
         assertDoesNotContain("Successfully created operator", true);
     }
+
+    @Test
+    public void T3_21_add_public_review_invalid_activity_id() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                ADD_PUBLIC_REVIEW,
+                "INVALID-ACTIVITY-ID",
+                options("Alice", "n", "5", "Great activity!"),
+                DISPLAY_REVIEWS,
+                "INVALID-ACTIVITY-ID",
+                EXIT));
+    
+        assertContains("Review not added: 'INVALID-ACTIVITY-ID' is an invalid activity ID.");
+        assertDoesNotContain("added successfully for activity", true);
+    }
+
+    @Test
+    public void T3_22_add_private_review_follow_up_requested_no_response() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                ADD_PRIVATE_REVIEW,
+                "SSB-TRG-002-001",
+                options("Felicia", "felicia@email.com", "2", "Needs improvement", "y"),
+                DISPLAY_REVIEWS,
+                "SSB-TRG-002-001",
+                EXIT));
+    
+        assertContains("There is 1 review for activity 'Nemos Playground'.");
+        assertContains("* [2/5] Private review (SSB-TRG-002-001-R1) by 'Felicia'");
+        assertContains("Need to email 'felicia@email.com' for follow-up.");
+        assertDoesNotContain("Resolved", true);
+    }
+
+    @Test
+    public void T3_23_add_private_review_no_follow_up() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                ADD_PRIVATE_REVIEW,
+                "SSB-TRG-002-001",
+                options("Felicia", "felicia@email.com", "5", "Great experience!", "n"),
+                DISPLAY_REVIEWS,
+                "SSB-TRG-002-001",
+                EXIT));
+    
+        assertContains("There is 1 review for activity 'Nemos Playground'.");
+        assertContains("* [5/5] Private review (SSB-TRG-002-001-R1) by 'Felicia'");
+        assertContains("Resolved: \"-\"");
+        assertDoesNotContain("Need to email", true);
+    }
+
+    @Test
+    public void T3_24_add_expert_review_no_recommendation() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                ADD_EXPERT_REVIEW,
+                "SSB-TRG-002-001",
+                options("Eve", "4", "Good, but not great", "n"),
+                DISPLAY_REVIEWS,
+                "SSB-TRG-002-001",
+                EXIT));
+    
+        assertContains("There is 1 review for activity 'Nemos Playground'.");
+        assertContains("* [4/5] Expert review (SSB-TRG-002-001-R1) by 'Eve'");
+        assertDoesNotContain("Recommended by experts.", true);
+    }
+
+    @Test
+    public void T3_25_endorse_non_public_review() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                ADD_PRIVATE_REVIEW,
+                "SSB-TRG-002-001",
+                options("Felicia", "felicia@email.com", "3", "Average", "n"),
+                ENDORSE_REVIEW,
+                "SSB-TRG-002-001-R1",
+                DISPLAY_REVIEWS,
+                "SSB-TRG-002-001",
+                EXIT));
+    
+        assertContains("Review not endorsed: 'SSB-TRG-002-001-R1' is not a public review.");
+        assertDoesNotContain("Endorsed by admin.", true);
+    }
+
+    @Test
+    public void T3_26_resolve_non_private_review() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                ADD_PUBLIC_REVIEW,
+                "SSB-TRG-002-001",
+                options("Alice", "n", "4", "Good activity"),
+                RESOLVE_REVIEW,
+                "SSB-TRG-002-001-R1",
+                "'Resolved response'",
+                DISPLAY_REVIEWS,
+                "SSB-TRG-002-001",
+                EXIT));
+    
+        assertContains("Review not resolved: 'SSB-TRG-002-001-R1' is not a private review.");
+        assertDoesNotContain("resolved successfully", true);
+    }
+
+    @Test
+    public void T3_27_upload_image_non_expert_review() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                ADD_PUBLIC_REVIEW,
+                "SSB-TRG-002-001",
+                options("Alice", "n", "4", "Good activity"),
+                UPLOAD_REVIEW_IMAGE,
+                "SSB-TRG-002-001-R1",
+                "image1.jpg",
+                DISPLAY_REVIEWS,
+                "SSB-TRG-002-001",
+                EXIT));
+    
+        assertContains("Image not uploaded: 'SSB-TRG-002-001-R1' is not an expert review.");
+        assertDoesNotContain("Images: [image1.jpg]", true);
+    }
+
+    @Test
+    public void T3_28_display_reviews_no_reviews() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                DISPLAY_REVIEWS,
+                "SSB-TRG-002-001",
+                EXIT));
+    
+        assertContains("There are no reviews for activity 'Nemos Playground'.");
+        assertDoesNotContain("There is 1 review", true);
+    }
+
+    @Test
+    public void T3_29_display_top_activities_no_reviews() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                DISPLAY_TOP_ACTIVITIES,
+                EXIT));
+    
+        assertContains("No reviewed activities found in Auckland | Tāmaki Makaurau.");
+        assertContains("No reviewed activities found in Hamilton | Kirikiriroa.");
+        assertContains("No reviewed activities found in Tauranga.");
+        assertContains("No reviewed activities found in Taupo | Taupō-nui-a-Tia.");
+        assertContains("No reviewed activities found in Wellington | Te Whanganui-a-Tara.");
+        assertContains("No reviewed activities found in Nelson | Whakatu.");
+        assertContains("No reviewed activities found in Christchurch | Ōtautahi.");
+        assertContains("No reviewed activities found in Dunedin | Ōtepoti.");
+    }
+
+    @Test
+    public void T3_30_display_top_activities_multiple_reviews() throws Exception {
+        runCommands(
+            unpack(
+                CREATE_14_OPERATORS,
+                CREATE_27_ACTIVITIES,
+                ADD_PUBLIC_REVIEW,
+                "SSB-TRG-002-001",
+                options("Alice", "n", "3", "Good"),
+                ADD_EXPERT_REVIEW,
+                "SSB-TRG-002-001",
+                options("Eve", "5", "Excellent", "y"),
+                DISPLAY_TOP_ACTIVITIES,
+                EXIT));
+    
+        assertContains("Top reviewed activity in Tauranga is 'Nemos Playground', with an average rating of 4.0");
+    }
   }
 
   private static final Object[] CREATE_14_OPERATORS =

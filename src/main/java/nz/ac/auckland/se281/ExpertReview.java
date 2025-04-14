@@ -27,7 +27,15 @@ public class ExpertReview extends Review {
 
   @Override
   public String toString() {
-    return super.toString() + " Recommended: " + (recommended ? "Yes" : "No") + 
-           (images.isEmpty() ? "" : " Images: " + String.join(", ", images));
+    String result = super.toString() + " Recommended: ";
+    if (recommended) {
+      result += "Yes";
+    } else {
+      result += "No";
+    }
+    if (!images.isEmpty()) {
+      result += " Images: " + String.join(", ", images);
+    }
+    return result;
   }
 }

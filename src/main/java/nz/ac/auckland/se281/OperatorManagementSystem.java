@@ -179,7 +179,8 @@ public class OperatorManagementSystem {
     int activityCount = activityOperator.getActivities().size() + 1;
     String activityId = operatorId + "-" + String.format("%03d", activityCount);
 
-    Activity activity = new Activity(activityName, type, activityId, activityOperator.getName());
+    Activity activity = new Activity(activityName, type, activityId, 
+        activityOperator.getName());
     activityOperator.addActivity(activity);
     activities.add(activity);
 
@@ -275,7 +276,8 @@ public class OperatorManagementSystem {
 
     String reviewId = activityId + "-R" + activity.getReviewCounter();
 
-    PublicReview review = new PublicReview(reviewId, reviewerName, isAnonymous, rating, reviewText);
+    PublicReview review = new PublicReview(reviewId, reviewerName, isAnonymous, 
+        rating, reviewText);
     activity.addReview(review);
 
     MessageCli.REVIEW_ADDED.printMessage("Public", reviewId, activity.getName());
@@ -310,7 +312,8 @@ public class OperatorManagementSystem {
 
     String reviewId = activityId + "-R" + activity.getReviewCounter();
 
-    PrivateReview review = new PrivateReview(reviewId, reviewerName, email, rating, reviewText, followUpRequested);
+    PrivateReview review = new PrivateReview(reviewId, reviewerName, email, 
+        rating, reviewText, followUpRequested);
     activity.addReview(review);
 
     MessageCli.REVIEW_ADDED.printMessage("Private", reviewId, activity.getName());
@@ -344,7 +347,8 @@ public class OperatorManagementSystem {
 
     String reviewId = activityId + "-R" + activity.getReviewCounter();
 
-    ExpertReview review = new ExpertReview(reviewId, reviewerName, rating, reviewText, recommended);
+    ExpertReview review = new ExpertReview(reviewId, reviewerName, rating, 
+        reviewText, recommended);
     activity.addReview(review);
 
     MessageCli.REVIEW_ADDED.printMessage("Expert", reviewId, activity.getName());
@@ -381,7 +385,8 @@ public class OperatorManagementSystem {
         plural = "ies";
       }
 
-      MessageCli.REVIEWS_FOUND.printMessage(verb, String.valueOf(reviewCount), plural, activity.getName());
+      MessageCli.REVIEWS_FOUND.printMessage(verb, String.valueOf(reviewCount), 
+          plural, activity.getName());
 
       for (Review review : reviews) {
         String reviewerName = review.getReviewerName();
@@ -420,10 +425,12 @@ public class OperatorManagementSystem {
           }
         } else if (review instanceof PrivateReview) {
           PrivateReview privateReview = (PrivateReview) review;
-          if (privateReview.isFollowUpRequested() && privateReview.getOperatorResponse().equals("-")) {
+          if (privateReview.isFollowUpRequested() 
+              && privateReview.getOperatorResponse().equals("-")) {
             MessageCli.REVIEW_ENTRY_FOLLOW_UP.printMessage(privateReview.getEmail());
           } else {
-            MessageCli.REVIEW_ENTRY_RESOLVED.printMessage(privateReview.getOperatorResponse());
+            MessageCli.REVIEW_ENTRY_RESOLVED.printMessage(
+                privateReview.getOperatorResponse());
           }
         } else if (review instanceof ExpertReview) {
             ExpertReview expertReview = (ExpertReview) review;
@@ -431,7 +438,8 @@ public class OperatorManagementSystem {
               MessageCli.REVIEW_ENTRY_RECOMMENDED.printMessage();
             }
             if (!expertReview.getImages().isEmpty()) {
-              MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(",", expertReview.getImages()));
+              MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(",", 
+                  expertReview.getImages()));
             }
         }
       }
@@ -439,60 +447,64 @@ public class OperatorManagementSystem {
   }
 
   public void endorseReview(String reviewId) {
-    Activity activity = null;
-    Review review = null;
+    Review targetReview = null;
 
-    for (Activity act : activities) {
-      for (Review rev : act.getReviews()) {
-        if (rev.getId().equals(reviewId)) {
-          activity = act;
-          review = rev;
+    for (Activity activity : activities) {
+      for (Review review : activity.getReviews()) {
+        if (review.getId().equals(reviewId)) {
+          targetReview = review;
           break;
         }
       }
+
+      if (targetReview != null) {
+        break;
+      }
     }
 
-    if (activity == null || review == null) {
+    if (targetReview == null) {
       MessageCli.REVIEW_NOT_FOUND.printMessage(reviewId);
       return;
     }
 
-    if (!(review instanceof PublicReview)) {
+    if (!(targetReview instanceof PublicReview)) {
       MessageCli.REVIEW_NOT_ENDORSED.printMessage(reviewId);
       return;
     }
 
-    PublicReview publicReview = (PublicReview) review;
+    PublicReview publicReview = (PublicReview) targetReview;
     publicReview.setEndorsed(true);
 
     MessageCli.REVIEW_ENDORSED.printMessage(reviewId);
   }
 
   public void resolveReview(String reviewId, String response) {
-    Activity activity = null;
-    Review review = null;
+    Review targetReview = null;
 
-    for (Activity act : activities) {
-      for (Review rev : act.getReviews()) {
-        if (rev.getId().equals(reviewId)) {
-          activity = act;
-          review = rev;
+    for (Activity activity : activities) {
+      for (Review review : activity.getReviews()) {
+        if (review.getId().equals(reviewId)) {
+          targetReview = review;
           break;
         }
       }
+
+      if (targetReview != null) {
+        break;
+      }
     }
 
-    if (activity == null || review == null) {
+    if (targetReview == null) {
       MessageCli.REVIEW_NOT_FOUND.printMessage(reviewId);
       return;
     }
 
-    if (!(review instanceof PrivateReview)) {
+    if (!(targetReview instanceof PrivateReview)) {
       MessageCli.REVIEW_NOT_RESOLVED.printMessage(reviewId);
       return;
     }
 
-    PrivateReview privateReview = (PrivateReview) review;
+    PrivateReview privateReview = (PrivateReview) targetReview;
     privateReview.setOperatorResponse(response);
 
     MessageCli.REVIEW_RESOLVED.printMessage(reviewId);
