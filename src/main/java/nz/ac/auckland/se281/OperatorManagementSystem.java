@@ -9,10 +9,12 @@ import nz.ac.auckland.se281.Types.Location;
 public class OperatorManagementSystem {
 
   private ArrayList<Operator> operators;
+  private ArrayList<Activity> activities;
   
   // Do not change the parameters of the constructor
   public OperatorManagementSystem() {
     this.operators = new ArrayList<>();
+    this.activities = new ArrayList<>();
   }
 
   public void searchOperators(String keyword) {
@@ -240,7 +242,7 @@ public class OperatorManagementSystem {
 
   public void addPublicReview(String activityId, String[] options) {
     Activity activity = null;
-    
+
     for (Operator operator : operators) {
       for (Activity act : operator.getActivities()) {
         if (act.getId().equals(activityId)) {
@@ -278,12 +280,81 @@ public class OperatorManagementSystem {
   }
 
   public void addPrivateReview(String activityId, String[] options) {
-    // TODO implement
+    Activity activity = null;
+
+    for (Operator operator : operators) {
+      for (Activity act : operator.getActivities()) {
+        if (act.getId().equals(activityId)) {
+          activity = act;
+          break;
+        }
+      }
+    }
+
+    if (activity == null) {
+      MessageCli.REVIEW_NOT_ADDED_INVALID_ACTIVITY_ID.printMessage(activityId);
+      return;
+    }
+
+    String reviewerName = options[0];
+    String email = options[1];
+    int rating = Integer.parseInt(options[2]);
+    String reviewText = options[3];
+    boolean followUpRequested = options[4].equals("y");
+
+    if (rating < 1) {
+        rating = 1;
+    } else if (rating > 5) {
+        rating = 5;
+    }
+
+    long reviewCount = activity.getReviews().stream()
+        .filter(review -> review instanceof PrivateReview)
+        .count();
+    String reviewId = activityId + "-R" + (reviewCount + 1);
+
+    PrivateReview review = new PrivateReview(reviewId, reviewerName, email, rating, reviewText, followUpRequested);
+    activity.addReview(review);
+
+    MessageCli.REVIEW_ADDED.printMessage(reviewId, activity.getName());
   }
 
   public void addExpertReview(String activityId, String[] options) {
-    // TODO implement
-  }
+    Activity activity = null;
+
+    for (Activity act : activities) {
+        if (act.getId().equals(activityId)) {
+            activity = act;
+            break;
+        }
+    }
+
+    if (activity == null) {
+        MessageCli.REVIEW_NOT_ADDED_INVALID_ACTIVITY_ID.printMessage(activityId);
+        return;
+    }
+
+    String reviewerName = options[0];
+    int rating = Integer.parseInt(options[1]);
+    String reviewText = options[2];
+    boolean recommended = options[3].equals("y");
+
+    if (rating < 1) {
+        rating = 1;
+    } else if (rating > 5) {
+        rating = 5;
+    }
+
+    long reviewCount = activity.getReviews().stream()
+        .filter(review -> review instanceof ExpertReview)
+        .count();
+    String reviewId = activityId + "-R" + (reviewCount + 1);
+
+    ExpertReview review = new ExpertReview(reviewId, reviewerName, rating, reviewText, recommended);
+    activity.addReview(review);
+
+    MessageCli.REVIEW_ADDED.printMessage(reviewId, activity.getName());
+}
 
   public void displayReviews(String activityId) {
     // TODO implement
