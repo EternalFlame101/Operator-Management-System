@@ -525,7 +525,7 @@ public class OperatorManagementSystem {
     ExpertReview privateReview = (ExpertReview) review;
     privateReview.addImage(imageName);
 
-    MessageCli.REVIEW_IMAGE_ADDED.printMessage(reviewId);
+    MessageCli.REVIEW_IMAGE_ADDED.printMessage(imageName, reviewId);
   }
 
   public void displayTopActivities() {
