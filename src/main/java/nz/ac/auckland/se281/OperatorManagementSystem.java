@@ -431,7 +431,7 @@ public class OperatorManagementSystem {
               MessageCli.REVIEW_ENTRY_RECOMMENDED.printMessage();
             }
             if (!expertReview.getImages().isEmpty()) {
-              MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(", ", expertReview.getImages()));
+              MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(",", expertReview.getImages()));
             }
         }
       }
