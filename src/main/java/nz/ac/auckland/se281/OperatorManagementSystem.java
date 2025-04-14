@@ -273,14 +273,7 @@ public class OperatorManagementSystem {
       rating = 5;
     }
 
-    int reviewCount = 0;
-    for (Review review : activity.getReviews()) {
-      if (review instanceof PublicReview) {
-        reviewCount++;
-      }
-    }
-
-    String reviewId = activityId + "-R" + (reviewCount + 1);
+    String reviewId = activityId + "-R" + activity.getReviewCounter();
 
     PublicReview review = new PublicReview(reviewId, reviewerName, isAnonymous, rating, reviewText);
     activity.addReview(review);
@@ -315,14 +308,7 @@ public class OperatorManagementSystem {
       rating = 5;
     }
 
-    int reviewCount = 0;
-    for (Review review : activity.getReviews()) {
-      if (review instanceof PrivateReview) {
-        reviewCount++;
-      }
-    }
-
-    String reviewId = activityId + "-R" + (reviewCount + 1);
+    String reviewId = activityId + "-R" + activity.getReviewCounter();
 
     PrivateReview review = new PrivateReview(reviewId, reviewerName, email, rating, reviewText, followUpRequested);
     activity.addReview(review);
@@ -356,14 +342,7 @@ public class OperatorManagementSystem {
       rating = 5;
     }
 
-    int reviewCount = 0;
-    for (Review review : activity.getReviews()) {
-      if (review instanceof ExpertReview) {
-        reviewCount++;
-      }
-    }
-
-    String reviewId = activityId + "-R" + (reviewCount + 1);
+    String reviewId = activityId + "-R" + activity.getReviewCounter();
 
     ExpertReview review = new ExpertReview(reviewId, reviewerName, rating, reviewText, recommended);
     activity.addReview(review);

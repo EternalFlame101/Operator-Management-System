@@ -11,6 +11,7 @@ public class Activity {
   private String id;
   private String locationName;
   private List<Review> reviews;
+  private int reviewCounter;
 
   public Activity(String name, ActivityType type, String id, String locationName) {
     this.name = name;
@@ -18,6 +19,7 @@ public class Activity {
     this.id = id;
     this.locationName = locationName;
     this.reviews = new ArrayList<>();
+    this.reviewCounter = 0;
   }
 
   public String getName() {
@@ -42,5 +44,9 @@ public class Activity {
 
   public void addReview(Review review) {
     reviews.add(review);
+  }
+
+  public int getReviewCounter() {
+    return ++reviewCounter;
   }
 }
