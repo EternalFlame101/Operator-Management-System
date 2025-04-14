@@ -534,7 +534,9 @@ public class OperatorManagementSystem {
       double highestAverageRating = 0;
 
       for (Activity activity : activities) {
-        if (activity.getLocationName().equals(location.getFullName())) {
+        String[] parts = activity.getId().split("-");
+        String locationAbbreviation = parts[1];
+        if (locationAbbreviation.equals(location.getLocationAbbreviation())) {
           double totalRating = 0;
           int reviewCount = 0;
 
