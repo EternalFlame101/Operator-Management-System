@@ -17,4 +17,8 @@ public class PublicReview extends Review {
   public boolean isEndorsed() {
     return isEndorsed;
   }
+
+  public void setEndorsed(boolean endorsed) {
+    isEndorsed = endorsed;
+  }
 }

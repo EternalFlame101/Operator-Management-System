@@ -361,24 +361,24 @@ public class OperatorManagementSystem {
     }
 
     if (activity == null) {
-        MessageCli.REVIEW_NOT_FOUND.printMessage(activityId);
-        return;
+      MessageCli.REVIEW_NOT_FOUND.printMessage(activityId);
+      return;
     }
 
     List<Review> reviews = activity.getReviews();
     int reviewCount = reviews.size();
 
     if (reviewCount == 0) {
-        MessageCli.REVIEWS_FOUND.printMessage("are", "no", "s", activity.getName());
+      MessageCli.REVIEWS_FOUND.printMessage("are", "no", "s", activity.getName());
     } else {
       String verb;
       String plural = "";
       
       if (reviewCount == 1) {
-          verb = "is";
+        verb = "is";
       } else {
-          verb = "are";
-          plural = "ies";
+        verb = "are";
+        plural = "ies";
       }
 
       MessageCli.REVIEWS_FOUND.printMessage(verb, String.valueOf(reviewCount), plural, activity.getName());
@@ -389,7 +389,7 @@ public class OperatorManagementSystem {
         if (review instanceof PublicReview) {
           PublicReview publicReview = (PublicReview) review;
           if (publicReview.isAnonymous()) {
-              reviewerName = "Anonymous";
+            reviewerName = "Anonymous";
           }
         }
 
@@ -404,34 +404,34 @@ public class OperatorManagementSystem {
         }
 
         MessageCli.REVIEW_ENTRY_HEADER.printMessage(
-            String.valueOf(review.getRating()),
-            "5", 
-            reviewType,
-            review.getId(),
-            reviewerName
+          String.valueOf(review.getRating()),
+          "5", 
+          reviewType,
+          review.getId(),
+          reviewerName
         );
 
         MessageCli.REVIEW_ENTRY_REVIEW_TEXT.printMessage(review.getReviewText());
 
         if (review instanceof PublicReview) {
-            PublicReview publicReview = (PublicReview) review;
-            if (publicReview.isEndorsed()) {
-                MessageCli.REVIEW_ENTRY_ENDORSED.printMessage();
-            }
+          PublicReview publicReview = (PublicReview) review;
+          if (publicReview.isEndorsed()) {
+            MessageCli.REVIEW_ENTRY_ENDORSED.printMessage();
+          }
         } else if (review instanceof PrivateReview) {
-            PrivateReview privateReview = (PrivateReview) review;
-            if (privateReview.isFollowUpRequested() && privateReview.getOperatorResponse().equals("-")) {
-                MessageCli.REVIEW_ENTRY_FOLLOW_UP.printMessage(privateReview.getEmail());
-            } else {
-                MessageCli.REVIEW_ENTRY_RESOLVED.printMessage(privateReview.getOperatorResponse());
-            }
+          PrivateReview privateReview = (PrivateReview) review;
+          if (privateReview.isFollowUpRequested() && privateReview.getOperatorResponse().equals("-")) {
+            MessageCli.REVIEW_ENTRY_FOLLOW_UP.printMessage(privateReview.getEmail());
+          } else {
+            MessageCli.REVIEW_ENTRY_RESOLVED.printMessage(privateReview.getOperatorResponse());
+          }
         } else if (review instanceof ExpertReview) {
             ExpertReview expertReview = (ExpertReview) review;
             if (expertReview.isRecommended()) {
-                MessageCli.REVIEW_ENTRY_RECOMMENDED.printMessage();
+              MessageCli.REVIEW_ENTRY_RECOMMENDED.printMessage();
             }
             if (!expertReview.getImages().isEmpty()) {
-                MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(", ", expertReview.getImages()));
+              MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(", ", expertReview.getImages()));
             }
         }
       }
@@ -439,7 +439,33 @@ public class OperatorManagementSystem {
   }
 
   public void endorseReview(String reviewId) {
-    // TODO implement
+    Activity activity = null;
+    Review review = null;
+
+    for (Activity act : activities) {
+      for (Review rev : act.getReviews()) {
+        if (rev.getId().equals(reviewId)) {
+          activity = act;
+          review = rev;
+          break;
+        }
+      }
+    }
+
+    if (activity == null || review == null) {
+      MessageCli.REVIEW_NOT_FOUND.printMessage(reviewId);
+      return;
+    }
+
+    if (!(review instanceof PublicReview)) {
+      MessageCli.REVIEW_NOT_ENDORSED.printMessage(reviewId);
+      return;
+    }
+
+    PublicReview publicReview = (PublicReview) review;
+    publicReview.setEndorsed(true);
+
+    MessageCli.REVIEW_ENDORSED.printMessage(reviewId);
   }
 
   public void resolveReview(String reviewId, String response) {
