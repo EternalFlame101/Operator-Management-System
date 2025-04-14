@@ -285,7 +285,7 @@ public class OperatorManagementSystem {
     PublicReview review = new PublicReview(reviewId, reviewerName, isAnonymous, rating, reviewText);
     activity.addReview(review);
 
-    MessageCli.REVIEW_ADDED.printMessage("Public Review", reviewId, activity.getName());
+    MessageCli.REVIEW_ADDED.printMessage("Public", reviewId, activity.getName());
   }
 
   public void addPrivateReview(String activityId, String[] options) {
@@ -327,7 +327,7 @@ public class OperatorManagementSystem {
     PrivateReview review = new PrivateReview(reviewId, reviewerName, email, rating, reviewText, followUpRequested);
     activity.addReview(review);
 
-    MessageCli.REVIEW_ADDED.printMessage("Private Review", reviewId, activity.getName());
+    MessageCli.REVIEW_ADDED.printMessage("Private", reviewId, activity.getName());
   }
 
   public void addExpertReview(String activityId, String[] options) {
@@ -368,7 +368,7 @@ public class OperatorManagementSystem {
     ExpertReview review = new ExpertReview(reviewId, reviewerName, rating, reviewText, recommended);
     activity.addReview(review);
 
-    MessageCli.REVIEW_ADDED.printMessage("Expert Review", reviewId, activity.getName());
+    MessageCli.REVIEW_ADDED.printMessage("Expert", reviewId, activity.getName());
 }
 
   public void displayReviews(String activityId) {
