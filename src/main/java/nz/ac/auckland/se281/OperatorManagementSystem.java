@@ -469,7 +469,33 @@ public class OperatorManagementSystem {
   }
 
   public void resolveReview(String reviewId, String response) {
-    // TODO implement
+    Activity activity = null;
+    Review review = null;
+
+    for (Activity act : activities) {
+      for (Review rev : act.getReviews()) {
+        if (rev.getId().equals(reviewId)) {
+          activity = act;
+          review = rev;
+          break;
+        }
+      }
+    }
+
+    if (activity == null || review == null) {
+      MessageCli.REVIEW_NOT_FOUND.printMessage(reviewId);
+      return;
+    }
+
+    if (!(review instanceof PrivateReview)) {
+      MessageCli.REVIEW_NOT_RESOLVED.printMessage(reviewId);
+      return;
+    }
+
+    PrivateReview privateReview = (PrivateReview) review;
+    privateReview.setOperatorResponse(response);
+
+    MessageCli.REVIEW_RESOLVED.printMessage(reviewId);
   }
 
   public void uploadReviewImage(String reviewId, String imageName) {
