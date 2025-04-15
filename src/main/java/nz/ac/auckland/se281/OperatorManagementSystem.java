@@ -119,9 +119,9 @@ public class OperatorManagementSystem {
 
     ArrayList<Activity> matchingActivities = new ArrayList<>();
     for (Activity activity : activities) {
-        if (activity.getId().startsWith(operatorId)) {
-            matchingActivities.add(activity);
-        }
+      if (activity.getId().startsWith(operatorId)) {
+        matchingActivities.add(activity);
+      }
     }
 
     if (matchingActivities.isEmpty()) {
@@ -143,12 +143,12 @@ public class OperatorManagementSystem {
       );
 
       for (Activity activity : matchingActivities) {
-          MessageCli.ACTIVITY_ENTRY.printMessage(
-              activity.getName(),
-              activity.getId(),
-              activity.getType().getName(),
-              activity.getLocationName()
-          );
+        MessageCli.ACTIVITY_ENTRY.printMessage(
+            activity.getName(),
+            activity.getId(),
+            activity.getType().getName(),
+            activity.getLocationName()
+        );
       }
     }
   }
@@ -185,7 +185,7 @@ public class OperatorManagementSystem {
     MessageCli.ACTIVITY_CREATED.printMessage(
         activityName,
         activityId,
-        activityType,
+        type.toString(),
         activityOperator.getName()
     );
   }
@@ -214,7 +214,7 @@ public class OperatorManagementSystem {
           || locationEnglish.contains(keyword.toLowerCase())
           || locationTeReo.contains(keyword.toLowerCase())
           || locationAbbreviationLower.contains(keyword.toLowerCase())) {
-          matchingActivities.add(activity);
+        matchingActivities.add(activity);
       }
     }
 
@@ -431,14 +431,14 @@ public class OperatorManagementSystem {
                 privateReview.getOperatorResponse());
           }
         } else if (review instanceof ExpertReview) {
-            ExpertReview expertReview = (ExpertReview) review;
-            if (expertReview.isRecommended()) {
-              MessageCli.REVIEW_ENTRY_RECOMMENDED.printMessage();
-            }
-            if (!expertReview.getImages().isEmpty()) {
-              MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(",", 
-                  expertReview.getImages()));
-            }
+          ExpertReview expertReview = (ExpertReview) review;
+          if (expertReview.isRecommended()) {
+            MessageCli.REVIEW_ENTRY_RECOMMENDED.printMessage();
+          }
+          if (!expertReview.getImages().isEmpty()) {
+            MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(",", 
+                expertReview.getImages()));
+          }
         }
       }
     }
@@ -559,9 +559,9 @@ public class OperatorManagementSystem {
 
           double averageRating;
           if (reviewCount > 0) {
-              averageRating = totalRating / reviewCount;
+            averageRating = totalRating / reviewCount;
           } else {
-              averageRating = 0;
+            averageRating = 0;
           }
 
           if (averageRating > highestAverageRating) {
