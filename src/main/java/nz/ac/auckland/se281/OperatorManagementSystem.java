@@ -2,9 +2,7 @@ package nz.ac.auckland.se281;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import nz.ac.auckland.se281.Types.ActivityType;
-
 import nz.ac.auckland.se281.Types.Location;
 
 public class OperatorManagementSystem {
@@ -185,10 +183,10 @@ public class OperatorManagementSystem {
     activities.add(activity);
 
     MessageCli.ACTIVITY_CREATED.printMessage(
-      activityName,
-      activityId,
-      activityType,
-      activityOperator.getName()
+        activityName,
+        activityId,
+        activityType,
+        activityOperator.getName()
     );
   }
 
@@ -202,7 +200,7 @@ public class OperatorManagementSystem {
 
       Location location = Location.fromString(locationAbbreviation);
       if (location == null) {
-          continue;
+        continue;
       }
 
       String locationEnglish = location.getNameEnglish().toLowerCase();
@@ -253,8 +251,8 @@ public class OperatorManagementSystem {
 
     for (Activity act : activities) {
       if (act.getId().equals(activityId)) {
-          activity = act;
-          break;
+        activity = act;
+        break;
       }
     }
 
@@ -288,8 +286,8 @@ public class OperatorManagementSystem {
 
     for (Activity act : activities) {
       if (act.getId().equals(activityId)) {
-          activity = act;
-          break;
+        activity = act;
+        break;
       }
     }
 
@@ -324,8 +322,8 @@ public class OperatorManagementSystem {
 
     for (Activity act : activities) {
       if (act.getId().equals(activityId)) {
-          activity = act;
-          break;
+        activity = act;
+        break;
       }
     }
 
@@ -352,7 +350,7 @@ public class OperatorManagementSystem {
     activity.addReview(review);
 
     MessageCli.REVIEW_ADDED.printMessage("Expert", reviewId, activity.getName());
-}
+  }
 
   public void displayReviews(String activityId) {
     Activity activity = null;
@@ -409,11 +407,11 @@ public class OperatorManagementSystem {
         }
 
         MessageCli.REVIEW_ENTRY_HEADER.printMessage(
-          String.valueOf(review.getRating()),
-          "5", 
-          reviewType,
-          review.getId(),
-          reviewerName
+            String.valueOf(review.getRating()),
+            "5", 
+            reviewType,
+            review.getId(),
+            reviewerName
         );
 
         MessageCli.REVIEW_ENTRY_REVIEW_TEXT.printMessage(review.getReviewText());

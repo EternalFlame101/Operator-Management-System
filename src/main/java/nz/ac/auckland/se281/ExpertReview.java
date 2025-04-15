@@ -7,7 +7,8 @@ public class ExpertReview extends Review {
   private boolean recommended;
   private List<String> images;
 
-  public ExpertReview(String id, String reviewerName, int rating, String reviewText, boolean recommended) {
+  public ExpertReview(String id, String reviewerName, int rating, 
+      String reviewText, boolean recommended) {
     super(id, reviewerName, rating, reviewText);
     this.recommended = recommended;
     this.images = new ArrayList<>();

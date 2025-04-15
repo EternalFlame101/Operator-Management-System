@@ -5,7 +5,8 @@ public class PrivateReview extends Review {
   private boolean followUpRequested;
   private String operatorResponse;
 
-  public PrivateReview(String id, String reviewerName, String email, int rating, String reviewText, boolean followUpRequested) {
+  public PrivateReview(String id, String reviewerName, String email, 
+      int rating, String reviewText, boolean followUpRequested) {
     super(id, reviewerName, rating, reviewText);
     this.email = email;
     this.followUpRequested = followUpRequested;
