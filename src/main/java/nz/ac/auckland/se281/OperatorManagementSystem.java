@@ -9,7 +9,7 @@ public class OperatorManagementSystem {
 
   private ArrayList<Operator> operators;
   private ArrayList<Activity> activities;
-  
+
   // Do not change the parameters of the constructor
   public OperatorManagementSystem() {
     this.operators = new ArrayList<>();
@@ -22,40 +22,40 @@ public class OperatorManagementSystem {
 
     // Initialize a list to store matching operators
     ArrayList<Operator> matchingOperators = new ArrayList<>();
-    
+
     // Iterate through all operators to find matches
     for (Operator operator : operators) {
-        if (keyword.equals("*")) {
-            // Add all operators if the keyword is "*"
-            matchingOperators.add(operator);
-        } else if (operator.getName().toLowerCase().contains(keyword.toLowerCase())
-                || operator.getLocation().toLowerCase().contains(keyword.toLowerCase())
-                || operator.getId().toLowerCase().contains(keyword.toLowerCase())) {
-            // Add the operator if it matches the keyword
-            matchingOperators.add(operator);
-        }
+      if (keyword.equals("*")) {
+        // Add all operators if the keyword is "*"
+        matchingOperators.add(operator);
+      } else if (operator.getName().toLowerCase().contains(keyword.toLowerCase())
+          || operator.getLocation().toLowerCase().contains(keyword.toLowerCase())
+          || operator.getId().toLowerCase().contains(keyword.toLowerCase())) {
+        // Add the operator if it matches the keyword
+        matchingOperators.add(operator);
+      }
     }
 
     // Check if no matching operators were found
     if (matchingOperators.isEmpty()) {
-        // Print a message indicating no operators were found
-        MessageCli.OPERATORS_FOUND.printMessage("are", "no", "s", ".");
+      // Print a message indicating no operators were found
+      MessageCli.OPERATORS_FOUND.printMessage("are", "no", "s", ".");
     } else if (matchingOperators.size() == 1) {
-        // Print a message indicating one operator was found
-        MessageCli.OPERATORS_FOUND.printMessage("is", "1", "", ":");
-        Operator operator = matchingOperators.get(0);
-        // Print the details of the single matching operator
+      // Print a message indicating one operator was found
+      MessageCli.OPERATORS_FOUND.printMessage("is", "1", "", ":");
+      Operator operator = matchingOperators.get(0);
+      // Print the details of the single matching operator
+      MessageCli.OPERATOR_ENTRY.printMessage(
+          operator.getName(), operator.getId(), operator.getLocation());
+    } else {
+      // Print a message indicating multiple operators were found
+      MessageCli.OPERATORS_FOUND.printMessage(
+          "are", String.valueOf(matchingOperators.size()), "s", ":");
+      // Print the details of each matching operator
+      for (Operator operator : matchingOperators) {
         MessageCli.OPERATOR_ENTRY.printMessage(
             operator.getName(), operator.getId(), operator.getLocation());
-    } else {
-        // Print a message indicating multiple operators were found
-        MessageCli.OPERATORS_FOUND.printMessage(
-            "are", String.valueOf(matchingOperators.size()), "s", ":");
-        // Print the details of each matching operator
-        for (Operator operator : matchingOperators) {
-            MessageCli.OPERATOR_ENTRY.printMessage(
-                operator.getName(), operator.getId(), operator.getLocation());
-        }
+      }
     }
   }
 
@@ -66,63 +66,67 @@ public class OperatorManagementSystem {
 
     // Validate the operator name
     if (operatorName.trim().length() < 3 || operatorName == null) {
-        // Print a message indicating the operator name is invalid
-        MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(operatorName);
-        return; // Exit the method
+      // Print a message indicating the operator name is invalid
+      MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(operatorName);
+      return; // Exit the method
     }
 
     // Validate the location
     if (location.length() == 0 || location == null || Location.fromString(location) == null) {
-        // Print a message indicating the location is invalid
-        MessageCli.OPERATOR_NOT_CREATED_INVALID_LOCATION.printMessage(location);
-        return; // Exit the method
+      // Print a message indicating the location is invalid
+      MessageCli.OPERATOR_NOT_CREATED_INVALID_LOCATION.printMessage(location);
+      return; // Exit the method
     }
 
     // Check if the operator name is empty or too short
     if (operatorName.isEmpty() || operatorName.length() < 3) {
-        // Print a message indicating the operator name is invalid
-        MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(operatorName);
-        return; // Exit the method
+      // Print a message indicating the operator name is invalid
+      MessageCli.OPERATOR_NOT_CREATED_INVALID_OPERATOR_NAME.printMessage(operatorName);
+      return; // Exit the method
     }
 
     // Get the full name of the location
     String locationAsString = locationFound.getFullName();
 
     // Check if an operator with the same name and location already exists
-    if (operators.stream().anyMatch(operator -> operator.getName()
-            .toLowerCase().equals(operatorName.toLowerCase())
-        && operator.getLocation().equals(locationAsString))) {
-        // Print a message indicating the operator already exists in the same location
-        MessageCli.OPERATOR_NOT_CREATED_ALREADY_EXISTS_SAME_LOCATION
-            .printMessage(operatorName, locationAsString);
-        return; // Exit the method
+    if (operators.stream()
+        .anyMatch(
+            operator ->
+                operator.getName().toLowerCase().equals(operatorName.toLowerCase())
+                    && operator.getLocation().equals(locationAsString))) {
+      // Print a message indicating the operator already exists in the same location
+      MessageCli.OPERATOR_NOT_CREATED_ALREADY_EXISTS_SAME_LOCATION.printMessage(
+          operatorName, locationAsString);
+      return; // Exit the method
     }
 
     // Generate a unique three-digit number for the operator based on the location
     int threeDigitNumberBase = 1;
     for (Operator operator : operators) {
-        if (operator.getLocation().contains(locationAsString)) {
-            threeDigitNumberBase++;
-        }
+      if (operator.getLocation().contains(locationAsString)) {
+        threeDigitNumberBase++;
+      }
     }
 
     // Generate the location abbreviation using the first letters of the operator name
     for (String word : operatorName.split(" ")) {
-        char firstLetter = word.charAt(0);
-        locationAbbreviation += firstLetter;
+      char firstLetter = word.charAt(0);
+      locationAbbreviation += firstLetter;
     }
 
     // Append the location abbreviation and the unique three-digit number
-    locationAbbreviation += "-" + locationFound.getLocationAbbreviation()
-        + "-" + String.format("%03d", threeDigitNumberBase);
+    locationAbbreviation +=
+        "-"
+            + locationFound.getLocationAbbreviation()
+            + "-"
+            + String.format("%03d", threeDigitNumberBase);
 
     // Create a new Operator object with the provided details
     Operator operator = new Operator(operatorName, locationAsString, locationAbbreviation);
     operators.add(operator); // Add the operator to the list
 
     // Print a message indicating the operator has been created
-    MessageCli.OPERATOR_CREATED.printMessage(
-        operatorName, locationAbbreviation, locationAsString);
+    MessageCli.OPERATOR_CREATED.printMessage(operatorName, locationAbbreviation, locationAsString);
   }
 
   public void viewActivities(String operatorId) {
@@ -171,8 +175,7 @@ public class OperatorManagementSystem {
 
       // Print a message indicating the number of matching activities
       MessageCli.ACTIVITIES_FOUND.printMessage(
-          verb, String.valueOf(matchingActivities.size()), plural, ":"
-      );
+          verb, String.valueOf(matchingActivities.size()), plural, ":");
 
       // Print details of each matching activity
       for (Activity activity : matchingActivities) {
@@ -180,8 +183,7 @@ public class OperatorManagementSystem {
             activity.getName(),
             activity.getId(),
             activity.getType().getName(),
-            activity.getLocationName()
-        );
+            activity.getLocationName());
       }
     }
   }
@@ -189,25 +191,25 @@ public class OperatorManagementSystem {
   public void createActivity(String activityName, String activityType, String operatorId) {
     // Validate the activity name
     if (activityName == null || activityName.trim().length() < 3) {
-        // Print a message indicating the activity name is invalid
-        MessageCli.ACTIVITY_NOT_CREATED_INVALID_ACTIVITY_NAME.printMessage(activityName);
-        return; // Exit the method
+      // Print a message indicating the activity name is invalid
+      MessageCli.ACTIVITY_NOT_CREATED_INVALID_ACTIVITY_NAME.printMessage(activityName);
+      return; // Exit the method
     }
 
     // Find the operator by its ID
     Operator activityOperator = null;
     for (Operator operator : operators) {
-        if (operator.getId().equals(operatorId)) {
-            activityOperator = operator; // Assign the operator
-            break; // Exit the loop once the operator is found
-        }
+      if (operator.getId().equals(operatorId)) {
+        activityOperator = operator; // Assign the operator
+        break; // Exit the loop once the operator is found
+      }
     }
 
     // Check if the operator was not found
     if (activityOperator == null) {
-        // Print a message indicating the operator ID is invalid
-        MessageCli.ACTIVITY_NOT_CREATED_INVALID_OPERATOR_ID.printMessage(operatorId);
-        return; // Exit the method
+      // Print a message indicating the operator ID is invalid
+      MessageCli.ACTIVITY_NOT_CREATED_INVALID_OPERATOR_ID.printMessage(operatorId);
+      return; // Exit the method
     }
 
     // Convert the activity type from string to enum
@@ -218,8 +220,7 @@ public class OperatorManagementSystem {
     String activityId = operatorId + "-" + String.format("%03d", activityCount);
 
     // Create a new Activity object with the provided details
-    Activity activity = new Activity(activityName, type, activityId, 
-        activityOperator.getName());
+    Activity activity = new Activity(activityName, type, activityId, activityOperator.getName());
 
     // Add the activity to the operator and the global activities list
     activityOperator.addActivity(activity);
@@ -227,11 +228,7 @@ public class OperatorManagementSystem {
 
     // Print a message indicating the activity has been created
     MessageCli.ACTIVITY_CREATED.printMessage(
-        activityName,
-        activityId,
-        type.toString(),
-        activityOperator.getName()
-    );
+        activityName, activityId, type.toString(), activityOperator.getName());
   }
 
   public void searchActivities(String keyword) {
@@ -295,8 +292,7 @@ public class OperatorManagementSystem {
             activity.getName(),
             activity.getId(),
             activity.getType().getName(),
-            activity.getLocationName()
-        );
+            activity.getLocationName());
       }
     }
   }
@@ -337,8 +333,7 @@ public class OperatorManagementSystem {
     String reviewId = activityId + "-R" + activity.getReviewCounter();
 
     // Create a new PublicReview object with the provided details
-    PublicReview review = new PublicReview(reviewId, reviewerName, isAnonymous, 
-        rating, reviewText);
+    PublicReview review = new PublicReview(reviewId, reviewerName, isAnonymous, rating, reviewText);
 
     // Add the review to the activity
     activity.addReview(review);
@@ -384,8 +379,8 @@ public class OperatorManagementSystem {
     String reviewId = activityId + "-R" + activity.getReviewCounter();
 
     // Create a new PrivateReview object with the provided details
-    PrivateReview review = new PrivateReview(reviewId, reviewerName, email, 
-        rating, reviewText, followUpRequested);
+    PrivateReview review =
+        new PrivateReview(reviewId, reviewerName, email, rating, reviewText, followUpRequested);
 
     // Add the review to the activity
     activity.addReview(review);
@@ -430,8 +425,7 @@ public class OperatorManagementSystem {
     String reviewId = activityId + "-R" + activity.getReviewCounter();
 
     // Create a new ExpertReview object with the provided details
-    ExpertReview review = new ExpertReview(reviewId, reviewerName, rating, 
-        reviewText, recommended);
+    ExpertReview review = new ExpertReview(reviewId, reviewerName, rating, reviewText, recommended);
 
     // Add the review to the activity
     activity.addReview(review);
@@ -471,7 +465,7 @@ public class OperatorManagementSystem {
       // Determine the verb and pluralization based on the review count
       String verb;
       String plural = "";
-      
+
       if (reviewCount == 1) {
         verb = "is";
       } else {
@@ -480,8 +474,8 @@ public class OperatorManagementSystem {
       }
 
       // Print a message indicating the number of reviews found
-      MessageCli.REVIEWS_FOUND.printMessage(verb, String.valueOf(reviewCount), 
-          plural, activity.getName());
+      MessageCli.REVIEWS_FOUND.printMessage(
+          verb, String.valueOf(reviewCount), plural, activity.getName());
 
       // Iterate through each review and display its details
       for (Review review : reviews) {
@@ -508,12 +502,7 @@ public class OperatorManagementSystem {
 
         // Print the review's header information
         MessageCli.REVIEW_ENTRY_HEADER.printMessage(
-            String.valueOf(review.getRating()),
-            "5", 
-            reviewType,
-            review.getId(),
-            reviewerName
-        );
+            String.valueOf(review.getRating()), "5", reviewType, review.getId(), reviewerName);
 
         // Print the review's text
         MessageCli.REVIEW_ENTRY_REVIEW_TEXT.printMessage(review.getReviewText());
@@ -527,14 +516,13 @@ public class OperatorManagementSystem {
           }
         } else if (review instanceof PrivateReview) {
           PrivateReview privateReview = (PrivateReview) review;
-          if (privateReview.isFollowUpRequested() 
+          if (privateReview.isFollowUpRequested()
               && privateReview.getOperatorResponse().equals("-")) {
             // Print a message indicating follow-up is requested
             MessageCli.REVIEW_ENTRY_FOLLOW_UP.printMessage(privateReview.getEmail());
           } else {
             // Print a message indicating the review has been resolved
-            MessageCli.REVIEW_ENTRY_RESOLVED.printMessage(
-                privateReview.getOperatorResponse());
+            MessageCli.REVIEW_ENTRY_RESOLVED.printMessage(privateReview.getOperatorResponse());
           }
         } else if (review instanceof ExpertReview) {
           ExpertReview expertReview = (ExpertReview) review;
@@ -544,8 +532,7 @@ public class OperatorManagementSystem {
           }
           if (!expertReview.getImages().isEmpty()) {
             // Print a message listing the images associated with the review
-            MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(",", 
-                expertReview.getImages()));
+            MessageCli.REVIEW_ENTRY_IMAGES.printMessage(String.join(",", expertReview.getImages()));
           }
         }
       }
@@ -642,8 +629,8 @@ public class OperatorManagementSystem {
       for (Review rev : act.getReviews()) {
         if (rev.getId().equals(reviewId)) {
           activity = act; // Assign the activity
-          review = rev;   // Assign the review
-          break;          // Exit the loop once found
+          review = rev; // Assign the review
+          break; // Exit the loop once found
         }
       }
     }
@@ -673,7 +660,8 @@ public class OperatorManagementSystem {
   public void displayTopActivities() {
     // Iterate through all locations defined in the `Types.Location` enum
     for (Types.Location location : Types.Location.values()) {
-      // Initialize variables to track the top activity and its highest average rating for the current location
+      // Initialize variables to track the top activity and its highest average rating for the
+      // current location
       Activity topActivity = null;
       double highestAverageRating = 0;
 
@@ -721,9 +709,11 @@ public class OperatorManagementSystem {
       } else {
         // Print the top activity's details, including its name and average rating
         MessageCli.TOP_ACTIVITY.printMessage(
-            location.getFullName(), topActivity.getName(), 
-            String.format("%.1f", highestAverageRating) // Format the average rating to one decimal place
-        );
+            location.getFullName(),
+            topActivity.getName(),
+            String.format(
+                "%.1f", highestAverageRating) // Format the average rating to one decimal place
+            );
       }
     }
   }

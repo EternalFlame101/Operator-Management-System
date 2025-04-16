@@ -8,8 +8,13 @@ public class PrivateReview extends Review {
   private String operatorResponse;
 
   // Constructor to initialize the private review with its details
-  public PrivateReview(String id, String reviewerName, String email, 
-      int rating, String reviewText, boolean followUpRequested) {
+  public PrivateReview(
+      String id,
+      String reviewerName,
+      String email,
+      int rating,
+      String reviewText,
+      boolean followUpRequested) {
     super(id, reviewerName, rating, reviewText); // Call the superclass constructor
     this.email = email; // Set the reviewer's email
     this.followUpRequested = followUpRequested; // Set the follow-up request status

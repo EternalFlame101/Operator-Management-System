@@ -10,8 +10,8 @@ public class ExpertReview extends Review {
   private List<String> images;
 
   // Constructor to initialize the expert review with its details
-  public ExpertReview(String id, String reviewerName, int rating, 
-      String reviewText, boolean recommended) {
+  public ExpertReview(
+      String id, String reviewerName, int rating, String reviewText, boolean recommended) {
     super(id, reviewerName, rating, reviewText); // Call the superclass constructor
     this.recommended = recommended; // Set whether the review is recommended
     this.images = new ArrayList<>(); // Initialize the list of images

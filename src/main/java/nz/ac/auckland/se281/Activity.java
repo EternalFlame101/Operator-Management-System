@@ -1,8 +1,8 @@
 package nz.ac.auckland.se281;
 
-import nz.ac.auckland.se281.Types.ActivityType;
 import java.util.ArrayList;
 import java.util.List;
+import nz.ac.auckland.se281.Types.ActivityType;
 
 public class Activity {
 
