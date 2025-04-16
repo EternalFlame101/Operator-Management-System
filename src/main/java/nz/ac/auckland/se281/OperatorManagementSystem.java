@@ -712,8 +712,7 @@ public class OperatorManagementSystem {
             location.getFullName(),
             topActivity.getName(),
             String.format(
-                "%.1f", highestAverageRating) // Format the average rating to one decimal place
-            );
+                "%.1f", highestAverageRating)); // Format the average rating to one d.p.
       }
     }
   }
